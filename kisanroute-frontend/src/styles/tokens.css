@@ -1,0 +1,52 @@
+:root {
+  /* Brand Palette - KisanRoute AI Blueprint */
+  --color-forest: #123B2A;
+  --color-primary: #1F6B45;
+  --color-primary-hover: #185536;
+  --color-lime: #B7E34A;
+  --color-lime-soft: #E9F7C4;
+  --color-white: #FFFFFF;
+  --color-tint: #EEF5EF;
+  --color-surface-alt: #F7FAF8;
+  --color-text: #17231C;
+  --color-muted: #5B6B61;
+  --color-border: #D6E3DA;
+  --color-border-strong: #B6CBC0;
+
+  /* Semantic Status Colors */
+  --color-success-bg: #E6F4EC;
+  --color-success-text: #14532D;
+  --color-warning-bg: #FEF6E0;
+  --color-warning-text: #854D0E;
+  --color-danger-bg: #FEEAEA;
+  --color-danger-text: #991B1B;
+  --color-info-bg: #E7F2FA;
+  --color-info-text: #1E40AF;
+
+  /* Typography */
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(18, 59, 42, 0.05);
+  --shadow-sm: 0 2px 8px rgba(18, 59, 42, 0.07);
+  --shadow-md: 0 10px 24px rgba(18, 59, 42, 0.08);
+  --shadow-lg: 0 20px 40px rgba(18, 59, 42, 0.12);
+
+  /* Spacing & Layout */
+  --container-max: 1200px;
+  --header-height: 72px;
+  --sidebar-width: 260px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+}

@@ -1,0 +1,516 @@
+{
+  "demoAccounts": [
+    {
+      "role": "farmer",
+      "label": "Farmer",
+      "name": "Ramesh Kumar",
+      "phone": "9876543210",
+      "password": "Demo@123",
+      "district": "Patna"
+    },
+    {
+      "role": "transporter",
+      "label": "Transporter",
+      "name": "Maurya Agri Logistics",
+      "phone": "9876543211",
+      "password": "Demo@123",
+      "district": "Patna"
+    },
+    {
+      "role": "driver",
+      "label": "Driver",
+      "name": "Suresh Yadav",
+      "phone": "9876543212",
+      "password": "Demo@123",
+      "district": "Patna"
+    },
+    {
+      "role": "admin",
+      "label": "Mandi Admin",
+      "name": "Mandi Operations Admin",
+      "phone": "9876543213",
+      "password": "Demo@123",
+      "district": "Patna"
+    }
+  ],
+  "users": [
+    {
+      "_id": "usr-farmer-1",
+      "name": "Ramesh Kumar",
+      "phone": "9876543210",
+      "email": "farmer.demo@kisanroute.in",
+      "password": "Demo@123",
+      "role": "farmer",
+      "village": "Bihta",
+      "district": "Patna",
+      "address": "Ward 4, Bihta Krishi Kendra Road",
+      "isActive": true,
+      "isVerified": true
+    },
+    {
+      "_id": "usr-farmer-2",
+      "name": "Sunita Devi",
+      "phone": "9876543220",
+      "email": "sunita.devi@kisanroute.in",
+      "password": "Demo@123",
+      "role": "farmer",
+      "village": "Harnaut",
+      "district": "Nalanda",
+      "address": "Harnaut Bazar Road",
+      "isActive": true,
+      "isVerified": true
+    },
+    {
+      "_id": "usr-transporter-1",
+      "name": "Maurya Agri Logistics",
+      "phone": "9876543211",
+      "email": "transporter.demo@kisanroute.in",
+      "password": "Demo@123",
+      "role": "transporter",
+      "district": "Patna",
+      "address": "Transport Nagar, Zero Mile, Patna",
+      "isActive": true,
+      "isVerified": true
+    },
+    {
+      "_id": "usr-driver-1",
+      "name": "Suresh Yadav",
+      "phone": "9876543212",
+      "email": "driver.demo@kisanroute.in",
+      "password": "Demo@123",
+      "role": "driver",
+      "district": "Patna",
+      "licenseNumber": "BR01-2021-88412",
+      "assignedTransporter": "usr-transporter-1",
+      "isActive": true,
+      "isVerified": true
+    },
+    {
+      "_id": "usr-driver-2",
+      "name": "Vikash Kumar",
+      "phone": "9876543222",
+      "email": "vikash.driver@kisanroute.in",
+      "password": "Demo@123",
+      "role": "driver",
+      "district": "Nalanda",
+      "licenseNumber": "BR21-2020-44109",
+      "assignedTransporter": "usr-transporter-1",
+      "isActive": true,
+      "isVerified": true
+    },
+    {
+      "_id": "usr-admin-1",
+      "name": "Mandi Operations Admin",
+      "phone": "9876543213",
+      "email": "admin.demo@kisanroute.in",
+      "password": "Demo@123",
+      "role": "admin",
+      "district": "Patna",
+      "isActive": true,
+      "isVerified": true
+    }
+  ],
+  "mandis": [
+    {
+      "_id": "mnd-patna-1",
+      "name": "Musallahpur Hat Mandi",
+      "code": "PAT-MSH",
+      "district": "Patna",
+      "state": "Bihar",
+      "address": "Bazar Samiti, Musallahpur, Patna",
+      "coordinates": { "lat": 25.611, "lng": 85.167 },
+      "supportedCrops": ["Potato", "Onion", "Tomato", "Wheat", "Rice"],
+      "dailyCapacityTons": 350,
+      "gateCount": 3,
+      "avgUnloadingMinutes": 20,
+      "isActive": true
+    },
+    {
+      "_id": "mnd-nalanda-1",
+      "name": "Bihar Sharif Bazar Samiti",
+      "code": "NAL-BHS",
+      "district": "Nalanda",
+      "state": "Bihar",
+      "address": "Sohsarai Mandi Yard, Bihar Sharif",
+      "coordinates": { "lat": 25.203, "lng": 85.518 },
+      "supportedCrops": ["Potato", "Onion", "Maize", "Vegetables"],
+      "dailyCapacityTons": 280,
+      "gateCount": 2,
+      "avgUnloadingMinutes": 25,
+      "isActive": true
+    },
+    {
+      "_id": "mnd-muz-1",
+      "name": "Muzaffarpur Bazar Samiti",
+      "code": "MUZ-BZS",
+      "district": "Muzaffarpur",
+      "state": "Bihar",
+      "address": "Ahiyapur Agricultural Market Yard, Muzaffarpur",
+      "coordinates": { "lat": 26.142, "lng": 85.394 },
+      "supportedCrops": ["Litchi", "Maize", "Wheat", "Vegetables"],
+      "dailyCapacityTons": 300,
+      "gateCount": 2,
+      "avgUnloadingMinutes": 20,
+      "isActive": true
+    },
+    {
+      "_id": "mnd-gaya-1",
+      "name": "Gaya Krishi Bazar Samiti",
+      "code": "GAY-KBS",
+      "district": "Gaya",
+      "state": "Bihar",
+      "address": "Tekari Road Krishi Mandi, Gaya",
+      "coordinates": { "lat": 24.796, "lng": 85.002 },
+      "supportedCrops": ["Wheat", "Rice", "Pulses", "Potato"],
+      "dailyCapacityTons": 240,
+      "gateCount": 2,
+      "avgUnloadingMinutes": 22,
+      "isActive": true
+    }
+  ],
+  "vehicles": [
+    {
+      "_id": "veh-1",
+      "transporter": "usr-transporter-1",
+      "driver": "usr-driver-1",
+      "registrationNumber": "BR01GA4521",
+      "vehicleType": "mini_truck",
+      "modelName": "Tata Ace Gold HT",
+      "capacityKg": 1500,
+      "ratePerKm": 24,
+      "baseDistrict": "Patna",
+      "status": "in_transit",
+      "isVerified": true,
+      "currentLocation": { "lat": 25.5812, "lng": 85.0645, "address": "Danapur - Bihta Corridor" }
+    },
+    {
+      "_id": "veh-2",
+      "transporter": "usr-transporter-1",
+      "driver": "usr-driver-2",
+      "registrationNumber": "BR06GB7710",
+      "vehicleType": "tractor_trolley",
+      "modelName": "Mahindra 575 DI Trolley",
+      "capacityKg": 3500,
+      "ratePerKm": 28,
+      "baseDistrict": "Nalanda",
+      "status": "available",
+      "isVerified": true
+    },
+    {
+      "_id": "veh-3",
+      "transporter": "usr-transporter-1",
+      "driver": "usr-driver-1",
+      "registrationNumber": "BR01GD5582",
+      "vehicleType": "pickup_van",
+      "modelName": "Mahindra Bolero Pik-Up",
+      "capacityKg": 1250,
+      "ratePerKm": 20,
+      "baseDistrict": "Patna",
+      "status": "available",
+      "isVerified": true
+    },
+    {
+      "_id": "veh-4",
+      "transporter": "usr-transporter-1",
+      "driver": null,
+      "registrationNumber": "BR02GC1904",
+      "vehicleType": "truck",
+      "modelName": "Eicher Pro 2049",
+      "capacityKg": 5000,
+      "ratePerKm": 36,
+      "baseDistrict": "Gaya",
+      "status": "available",
+      "isVerified": true
+    }
+  ],
+  "slots": [
+    {
+      "_id": "slt-1",
+      "mandi": "mnd-patna-1",
+      "dateOffset": 0,
+      "startTime": "06:00",
+      "endTime": "08:00",
+      "label": "06:00 - 08:00 (Early Morning)",
+      "maxCapacityBookings": 15,
+      "bookedCount": 4,
+      "maxWeightKg": 25000,
+      "bookedWeightKg": 4200,
+      "status": "open"
+    },
+    {
+      "_id": "slt-2",
+      "mandi": "mnd-patna-1",
+      "dateOffset": 0,
+      "startTime": "09:00",
+      "endTime": "11:30",
+      "label": "09:00 - 11:30 (Morning Gate)",
+      "maxCapacityBookings": 15,
+      "bookedCount": 3,
+      "maxWeightKg": 25000,
+      "bookedWeightKg": 3100,
+      "status": "open"
+    },
+    {
+      "_id": "slt-3",
+      "mandi": "mnd-patna-1",
+      "dateOffset": 1,
+      "startTime": "06:00",
+      "endTime": "08:00",
+      "label": "06:00 - 08:00 (Early Morning)",
+      "maxCapacityBookings": 15,
+      "bookedCount": 1,
+      "maxWeightKg": 25000,
+      "bookedWeightKg": 900,
+      "status": "open"
+    },
+    {
+      "_id": "slt-4",
+      "mandi": "mnd-nalanda-1",
+      "dateOffset": 0,
+      "startTime": "07:00",
+      "endTime": "09:30",
+      "label": "07:00 - 09:30 (Morning)",
+      "maxCapacityBookings": 12,
+      "bookedCount": 2,
+      "maxWeightKg": 20000,
+      "bookedWeightKg": 2400,
+      "status": "open"
+    },
+    {
+      "_id": "slt-5",
+      "mandi": "mnd-muz-1",
+      "dateOffset": 0,
+      "startTime": "06:30",
+      "endTime": "09:00",
+      "label": "06:30 - 09:00 (Morning)",
+      "maxCapacityBookings": 14,
+      "bookedCount": 2,
+      "maxWeightKg": 22000,
+      "bookedWeightKg": 1800,
+      "status": "open"
+    }
+  ],
+  "bookings": [
+    {
+      "_id": "bkg-1",
+      "bookingCode": "KR-DEMO-101",
+      "farmer": "usr-farmer-1",
+      "mandi": "mnd-patna-1",
+      "vehicle": "veh-1",
+      "slot": "slt-1",
+      "bookingType": "individual",
+      "cropType": "Potato",
+      "quantityKg": 850,
+      "pickupAddress": "Ward 4, Bihta Krishi Kendra",
+      "pickupDistrict": "Patna",
+      "dateOffset": 0,
+      "distanceKm": 28,
+      "estimatedFare": 885,
+      "status": "in_transit",
+      "notes": "Packed in 17 jute sacks"
+    },
+    {
+      "_id": "bkg-2",
+      "bookingCode": "KR-DEMO-102",
+      "farmer": "usr-farmer-1",
+      "mandi": "mnd-patna-1",
+      "vehicle": "veh-3",
+      "slot": "slt-2",
+      "bookingType": "individual",
+      "cropType": "Tomato",
+      "quantityKg": 620,
+      "pickupAddress": "Bihta West Farm Gate",
+      "pickupDistrict": "Patna",
+      "dateOffset": 0,
+      "distanceKm": 26,
+      "estimatedFare": 675,
+      "status": "confirmed",
+      "notes": "Ventilated plastic crates"
+    },
+    {
+      "_id": "bkg-3",
+      "bookingCode": "KR-DEMO-103",
+      "farmer": "usr-farmer-2",
+      "mandi": "mnd-nalanda-1",
+      "vehicle": "veh-2",
+      "slot": "slt-4",
+      "bookingType": "individual",
+      "cropType": "Onion",
+      "quantityKg": 1400,
+      "pickupAddress": "Harnaut Krishi Samiti",
+      "pickupDistrict": "Nalanda",
+      "dateOffset": -1,
+      "distanceKm": 22,
+      "estimatedFare": 966,
+      "status": "completed",
+      "notes": "Delivered at Gate 1"
+    }
+  ],
+  "bulkGroups": [
+    {
+      "_id": "blk-1",
+      "creator": "usr-farmer-1",
+      "mandi": "mnd-patna-1",
+      "pickupDistrict": "Patna",
+      "pickupCluster": "Bihta - Danapur Belt",
+      "cropType": "Onion",
+      "dateOffset": 1,
+      "targetCapacityKg": 3000,
+      "currentWeightKg": 1450,
+      "discountPercent": 20,
+      "vehicle": null,
+      "status": "forming",
+      "members": [
+        { "_id": "mem-1", "farmer": "usr-farmer-1", "weightKg": 950, "pickupVillage": "Bihta" },
+        { "_id": "mem-2", "farmer": "usr-farmer-2", "weightKg": 500, "pickupVillage": "Maner" }
+      ]
+    },
+    {
+      "_id": "blk-2",
+      "creator": "usr-farmer-2",
+      "mandi": "mnd-nalanda-1",
+      "pickupDistrict": "Nalanda",
+      "pickupCluster": "Harnaut - Chandi Cluster",
+      "cropType": "Potato",
+      "dateOffset": 1,
+      "targetCapacityKg": 3500,
+      "currentWeightKg": 2700,
+      "discountPercent": 22,
+      "vehicle": "veh-2",
+      "status": "matched",
+      "members": [
+        { "_id": "mem-3", "farmer": "usr-farmer-2", "weightKg": 2700, "pickupVillage": "Harnaut" }
+      ]
+    }
+  ],
+  "trips": [
+    {
+      "_id": "trp-1",
+      "tripCode": "TRP-4521A",
+      "booking": "bkg-1",
+      "vehicle": "veh-1",
+      "driver": "usr-driver-1",
+      "transporter": "usr-transporter-1",
+      "mandi": "mnd-patna-1",
+      "originAddress": "Ward 4, Bihta Krishi Kendra, Patna",
+      "destinationAddress": "Musallahpur Hat Mandi, Patna",
+      "distanceKm": 28,
+      "estimatedMinutes": 42,
+      "status": "in_transit",
+      "currentCoordinates": { "lat": 25.5812, "lng": 85.0645 },
+      "checkpoints": [
+        { "label": "TRIP ASSIGNED", "status": "assigned", "offsetMinutes": -65, "note": "Vehicle BR01GA4521 assigned" },
+        { "label": "LOADED", "status": "loaded", "offsetMinutes": -38, "note": "850 kg Potato loaded at Bihta" },
+        { "label": "IN TRANSIT", "status": "in_transit", "offsetMinutes": -20, "note": "Crossing Danapur NH-30 corridor" }
+      ]
+    },
+    {
+      "_id": "trp-2",
+      "tripCode": "TRP-5582B",
+      "booking": "bkg-2",
+      "vehicle": "veh-3",
+      "driver": "usr-driver-1",
+      "transporter": "usr-transporter-1",
+      "mandi": "mnd-patna-1",
+      "originAddress": "Bihta West Farm Gate, Patna",
+      "destinationAddress": "Musallahpur Hat Mandi, Patna",
+      "distanceKm": 26,
+      "estimatedMinutes": 48,
+      "status": "assigned",
+      "currentCoordinates": { "lat": 25.565, "lng": 84.881 },
+      "checkpoints": [
+        { "label": "TRIP ASSIGNED", "status": "assigned", "offsetMinutes": -15, "note": "Scheduled for Morning Gate slot" }
+      ]
+    }
+  ],
+  "queueTokens": [
+    {
+      "_id": "qtok-1",
+      "tokenNumber": "PAT-MSH-DEMO-001",
+      "sequenceNumber": 1,
+      "mandi": "mnd-patna-1",
+      "farmer": "usr-farmer-2",
+      "slot": "slt-1",
+      "vehicle": "veh-2",
+      "dateOffset": 0,
+      "gateNumber": 1,
+      "position": 0,
+      "estimatedWaitMinutes": 0,
+      "priority": "slot_verified",
+      "status": "called"
+    },
+    {
+      "_id": "qtok-2",
+      "tokenNumber": "PAT-MSH-DEMO-002",
+      "sequenceNumber": 2,
+      "mandi": "mnd-patna-1",
+      "farmer": "usr-farmer-1",
+      "booking": "bkg-1",
+      "slot": "slt-1",
+      "vehicle": "veh-1",
+      "dateOffset": 0,
+      "gateNumber": 2,
+      "position": 1,
+      "estimatedWaitMinutes": 20,
+      "priority": "slot_verified",
+      "status": "waiting"
+    },
+    {
+      "_id": "qtok-3",
+      "tokenNumber": "NAL-BHS-DEMO-001",
+      "sequenceNumber": 1,
+      "mandi": "mnd-nalanda-1",
+      "farmer": "usr-farmer-2",
+      "slot": "slt-4",
+      "vehicle": "veh-2",
+      "dateOffset": 0,
+      "gateNumber": 1,
+      "position": 1,
+      "estimatedWaitMinutes": 0,
+      "priority": "normal",
+      "status": "waiting"
+    }
+  ],
+  "queueActivities": [
+    {
+      "_id": "qact-1",
+      "mandi": "mnd-patna-1",
+      "queueToken": "qtok-1",
+      "action": "called_to_gate",
+      "message": "Token PAT-MSH-DEMO-001 called to Gate 1"
+    },
+    {
+      "_id": "qact-2",
+      "mandi": "mnd-patna-1",
+      "queueToken": "qtok-2",
+      "action": "token_issued",
+      "message": "Token PAT-MSH-DEMO-002 issued (Position #1)"
+    }
+  ],
+  "notifications": [
+    {
+      "_id": "ntf-1",
+      "user": "usr-farmer-1",
+      "title": "Trip TRP-4521A In Transit",
+      "message": "Driver Suresh Yadav (BR01GA4521) is en route to Musallahpur Hat Mandi with 850 kg Potato.",
+      "type": "trip",
+      "isRead": false
+    },
+    {
+      "_id": "ntf-2",
+      "user": "usr-farmer-1",
+      "title": "Queue Token PAT-MSH-DEMO-002 Issued",
+      "message": "Your slot-verified token is #1 in waiting queue at Musallahpur Hat Mandi (Gate 2).",
+      "type": "queue",
+      "isRead": false
+    },
+    {
+      "_id": "ntf-3",
+      "user": "usr-transporter-1",
+      "title": "New Booking KR-DEMO-102 Confirmed",
+      "message": "620 kg Tomato booked from Bihta to Musallahpur Hat Mandi using BR01GD5582.",
+      "type": "booking",
+      "isRead": false
+    }
+  ]
+}

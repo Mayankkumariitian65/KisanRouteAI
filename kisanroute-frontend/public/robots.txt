@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Allow: /about
+Allow: /features
+Allow: /how-it-works
+Allow: /contact
+Disallow: /login
+Disallow: /register
+Disallow: /farmer
+Disallow: /transporter
+Disallow: /driver
+Disallow: /admin
+
+Sitemap: https://kisanroute.in/sitemap.xml

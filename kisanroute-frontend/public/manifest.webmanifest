@@ -1,0 +1,16 @@
+{
+  "name": "KisanRoute AI",
+  "short_name": "KisanRoute",
+  "description": "Smart Transport, Mandi Queue & Delivery Slot Platform for Bihar Farmers and Transporters",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#123B2A",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
