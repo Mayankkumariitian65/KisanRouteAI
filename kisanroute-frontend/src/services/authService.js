@@ -1,6 +1,7 @@
 import api from "./api";
 import {
   demoGetCurrentUser,
+  demoHasAccount,
   demoListDrivers,
   demoLogin,
   demoRegister,
@@ -29,13 +30,11 @@ export async function loginUser(credentials) {
     setDemoModeActive(false);
     return data.data;
   } catch (err) {
-    // If backend is offline or running without MongoDB in Round 1, allow valid demo credentials cleanly
-    const isDemoAccount = getDemoCredentialsList().some(
-      (a) =>
-        a.phone === credentials.identifier ||
-        `farmer.demo@kisanroute.in` === credentials.identifier,
-    );
-    if (!err.status || err.status >= 500 || isDemoAccount) {
+    const identifier = credentials.identifier || credentials.phone || credentials.email;
+    const isOfflineOrStandby =
+      !err.status || err.status >= 500 || err.status === 404;
+
+    if (isOfflineOrStandby || demoHasAccount(identifier)) {
       return demoLogin(credentials);
     }
     throw err;
@@ -48,7 +47,7 @@ export async function registerUser(payload) {
     setDemoModeActive(false);
     return data.data;
   } catch (err) {
-    if (!err.status || err.status >= 500) {
+    if (!err.status || err.status >= 500 || err.status === 404) {
       return demoRegister(payload);
     }
     throw err;

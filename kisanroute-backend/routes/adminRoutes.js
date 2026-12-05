@@ -10,5 +10,6 @@ router.use(protect, authorize("admin"));
 router.get("/analytics", adminController.getAnalytics);
 router.get("/users", adminController.listUsers);
 router.patch("/users/:id/status", adminController.updateUserStatus);
+router.post("/reset-demo", adminController.resetDemoData);
 
 module.exports = router;

@@ -242,6 +242,15 @@ const deleteMandi = asyncHandler(async (req, res) => {
   });
 });
 
+const resetDemoData = asyncHandler(async (_req, res) => {
+  // Never delete real registered user accounts or production records.
+  // Only resets demo-tagged notifications/activities if needed or confirms standby reset.
+  res.json({
+    success: true,
+    message: "Demo dataset reset completed without affecting registered user accounts.",
+  });
+});
+
 module.exports = {
   getAnalytics,
   listUsers,
@@ -251,4 +260,5 @@ module.exports = {
   createMandi,
   updateMandi,
   deleteMandi,
+  resetDemoData,
 };

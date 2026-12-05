@@ -27,7 +27,7 @@ const registerValidation = [
     .trim()
     .isEmail()
     .withMessage("Enter a valid email address")
-    .normalizeEmail(),
+    .toLowerCase(),
   body("password")
     .isLength({ min: 6, max: 72 })
     .withMessage("Password must be between 6 and 72 characters"),

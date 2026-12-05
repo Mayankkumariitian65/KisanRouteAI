@@ -1,15 +1,28 @@
 const User = require("../models/User");
+const { getDbStatus } = require("../config/db");
 const ApiError = require("../utils/ApiError");
 const asyncHandler = require("../utils/asyncHandler");
 const generateToken = require("../utils/generateToken");
 
+function ensureDatabaseReady() {
+  if (getDbStatus() !== "connected") {
+    throw new ApiError(
+      503,
+      "Database is not connected (standby mode). Configure MONGO_URI to enable persistent server accounts.",
+    );
+  }
+}
+
 const register = asyncHandler(async (req, res) => {
-  const { name, phone, email, password, role, village, district, address, licenseNumber } =
-    req.body;
+  ensureDatabaseReady();
+  const name = (req.body.name || "").trim();
+  const phone = (req.body.phone || "").trim();
+  const email = (req.body.email || "").trim().toLowerCase();
+  const { password, role, village, district, address, licenseNumber } = req.body;
 
   const duplicateQuery = [{ phone }];
   if (email) {
-    duplicateQuery.push({ email: email.toLowerCase() });
+    duplicateQuery.push({ email });
   }
 
   const existing = await User.findOne({ $or: duplicateQuery });
@@ -46,6 +59,7 @@ const register = asyncHandler(async (req, res) => {
 });
 
 const login = asyncHandler(async (req, res) => {
+  ensureDatabaseReady();
   const identifier = (req.body.identifier || req.body.phone || req.body.email || "").trim();
   const { password } = req.body;
 
@@ -55,7 +69,7 @@ const login = asyncHandler(async (req, res) => {
 
   const user = await User.findOne(query).select("+password");
   if (!user) {
-    throw new ApiError(401, "Invalid credentials");
+    throw new ApiError(401, "Invalid phone/email or password");
   }
 
   if (!user.isActive) {
@@ -64,7 +78,7 @@ const login = asyncHandler(async (req, res) => {
 
   const isMatch = await user.comparePassword(password);
   if (!isMatch) {
-    throw new ApiError(401, "Invalid credentials");
+    throw new ApiError(401, "Invalid phone/email or password");
   }
 
   user.lastLoginAt = new Date();

@@ -149,4 +149,27 @@ describe("KisanRoute Backend Configuration & Models", () => {
     assert.equal(err.statusCode, 403);
     assert.equal(err.message, "Access denied");
   });
+
+  it("wires auth and admin reset-demo routes cleanly", () => {
+    const authRouter = require("../routes/authRoutes");
+    const adminRouter = require("../routes/adminRoutes");
+    const authPaths = authRouter.stack.filter((l) => l.route).map((l) => l.route.path);
+    const adminPaths = adminRouter.stack.filter((l) => l.route).map((l) => l.route.path);
+    assert.ok(authPaths.includes("/register"));
+    assert.ok(authPaths.includes("/login"));
+    assert.ok(adminPaths.includes("/reset-demo"));
+  });
+
+  it("returns 503 immediately on auth register/login when DB is disconnected", async () => {
+    const authController = require("../controllers/authController");
+    let capturedErr = null;
+    await authController.login(
+      { body: { identifier: "9876543210", password: "Password@123" } },
+      {},
+      (err) => {
+        capturedErr = err;
+      },
+    );
+    assert.equal(capturedErr.statusCode, 503);
+  });
 });

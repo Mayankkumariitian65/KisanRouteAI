@@ -14,6 +14,7 @@ import {
   demoUpdateAdminUserStatus,
   demoUpdateBookingStatus,
   isDemoModeActive,
+  resetDemoDatabase,
 } from "./demoStore";
 
 export async function fetchMandis(params = {}) {
@@ -107,4 +108,16 @@ export async function updateAdminUserStatus(id, payload) {
   if (isDemoModeActive()) return demoUpdateAdminUserStatus(id, payload);
   const { data } = await api.patch(`/admin/users/${id}/status`, payload);
   return data.data;
+}
+
+export async function resetDemoDataset() {
+  if (isDemoModeActive()) {
+    resetDemoDatabase();
+    return {
+      success: true,
+      message: "Demo sample data reset. Registered user accounts were preserved.",
+    };
+  }
+  const { data } = await api.post("/admin/reset-demo");
+  return data;
 }

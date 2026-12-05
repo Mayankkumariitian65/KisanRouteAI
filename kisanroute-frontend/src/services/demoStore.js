@@ -82,7 +82,13 @@ function writeDb(db) {
 }
 
 export function resetDemoDatabase() {
+  const existing = readDb();
+  const seedIds = new Set(rawSeed.users.map((u) => u._id));
+  const preservedUsers = (existing.users || []).filter(
+    (u) => u.isCustomRegistered || !seedIds.has(u._id),
+  );
   const initial = buildInitialDb();
+  initial.users = [...initial.users, ...preservedUsers];
   writeDb(initial);
   return initial;
 }
@@ -188,16 +194,36 @@ function pushNotification(db, { userId, title, message, type = "system" }) {
 }
 
 // --- Auth ---
+function normalizeIdentifier(raw) {
+  const trimmed = String(raw || "").trim();
+  if (trimmed.includes("@")) {
+    return trimmed.toLowerCase();
+  }
+  const digits = trimmed.replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) {
+    return digits.slice(2);
+  }
+  return digits || trimmed;
+}
+
+export function demoHasAccount(identifier) {
+  const db = readDb();
+  const idInput = normalizeIdentifier(identifier);
+  return db.users.some(
+    (u) => u.phone === idInput || (u.email && u.email.toLowerCase() === idInput),
+  );
+}
+
 export function demoLogin({ identifier, phone, email, password }) {
   const db = readDb();
-  const idInput = (identifier || phone || email || "").trim().toLowerCase();
+  const idInput = normalizeIdentifier(identifier || phone || email);
   const matched = db.users.find(
     (u) =>
       (u.phone === idInput || (u.email && u.email.toLowerCase() === idInput)) &&
       u.password === password,
   );
   if (!matched) {
-    throw new Error("Invalid demo credentials. Check phone/email and password.");
+    throw new Error("Invalid phone/email or password.");
   }
   if (!matched.isActive) {
     throw new Error("Account is deactivated.");
@@ -211,19 +237,21 @@ export function demoLogin({ identifier, phone, email, password }) {
 
 export function demoRegister(payload) {
   const db = readDb();
+  const cleanPhone = normalizeIdentifier(payload.phone);
+  const cleanEmail = (payload.email || "").trim().toLowerCase();
   const exists = db.users.find(
     (u) =>
-      u.phone === payload.phone ||
-      (payload.email && u.email && u.email.toLowerCase() === payload.email.toLowerCase()),
+      u.phone === cleanPhone ||
+      (cleanEmail && u.email && u.email.toLowerCase() === cleanEmail),
   );
   if (exists) {
     throw new Error("An account with this phone number or email already exists.");
   }
   const newUser = {
-    _id: `usr-${Date.now()}`,
-    name: payload.name,
-    phone: payload.phone,
-    email: payload.email || "",
+    _id: `usr-custom-${Date.now()}`,
+    name: String(payload.name || "").trim(),
+    phone: cleanPhone,
+    email: cleanEmail,
     password: payload.password,
     role: ["farmer", "transporter", "driver"].includes(payload.role)
       ? payload.role
@@ -234,6 +262,7 @@ export function demoRegister(payload) {
     licenseNumber: payload.licenseNumber || "",
     isActive: true,
     isVerified: true,
+    isCustomRegistered: true,
     createdAt: new Date().toISOString(),
   };
   db.users.push(newUser);
