@@ -142,12 +142,11 @@ export function Home() {
               <div className="kr-hero-image-frame">
                 <img
                   src="/images/kisanroute-hero-farmer.png"
-                  alt="Indian farmer in a red turban and cream kurta standing beside a green agricultural transport truck loaded with harvested crops in a lush green field"
-                  width={1200}
-                  height={900}
-                  loading="eager"
+                  alt="Indian farmer standing beside a crop-loaded agricultural transport truck in a green field"
+                  className="hero-farmer-image"
                   fetchPriority="high"
-                  className="kr-hero-image"
+                  width="900"
+                  height="700"
                 />
                 <div className="kr-hero-image-overlay" aria-hidden="true" />
               </div>
