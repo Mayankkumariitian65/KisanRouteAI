@@ -1,7 +1,7 @@
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, CalendarCheck2, ListOrdered, Truck, Users } from "lucide-react";
-import FadeIn from "../../components/animations/FadeIn";
 import ScrollReveal from "../../components/animations/ScrollReveal";
 import FeatureCard from "../../components/cards/FeatureCard";
 
@@ -47,6 +47,10 @@ const HOME_SCHEMA = {
 };
 
 export function Home() {
+  const shouldReduceMotion = useReducedMotion();
+
+  const easeOut = [0.22, 1, 0.36, 1];
+
   return (
     <>
       <Helmet>
@@ -68,53 +72,133 @@ export function Home() {
       </Helmet>
 
       {/* Hero Section */}
-      <section
-        className="section"
-        style={{
-          background:
-            "linear-gradient(135deg, var(--color-forest) 0%, #174B35 65%, var(--color-primary) 100%)",
-          color: "var(--color-white)",
-          paddingBlock: "4.75rem",
-        }}
-      >
+      <section className="kr-hero" aria-labelledby="hero-heading">
         <div className="container">
-          <FadeIn>
-            <div style={{ maxWidth: "740px" }}>
-              <span className="kr-badge kr-badge--lime" style={{ marginBottom: "1rem" }}>
-                AgriTech Logistics • Bihar Mandis
-              </span>
-              <h1 style={{ color: "var(--color-white)", marginBottom: "1.1rem" }}>
-                Smart Transport &amp; Live Queue Coordination from Farm to Mandi
-              </h1>
-              <p
-                style={{
-                  color: "rgba(255,255,255,0.88)",
-                  fontSize: "1.12rem",
-                  marginBottom: "2rem",
-                  maxWidth: "640px",
-                }}
+          <div className="kr-hero-grid">
+            <div>
+              <motion.span
+                className="kr-hero-badge"
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, ease: easeOut }}
               >
-                KisanRoute AI connects farmers, fleet transporters, drivers, and mandi gates in one coordinated workflow—reducing wait times and freight costs.
-              </p>
+                <span className="kr-hero-badge-dot" aria-hidden="true" />
+                AgriTech Logistics • Bihar Mandis
+              </motion.span>
 
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.85rem" }}>
-                <Link to="/register" className="kr-btn kr-btn--lime">
-                  Book Transport Now <ArrowRight size={18} />
-                </Link>
-                <Link
-                  to="/features"
-                  className="kr-btn kr-btn--secondary"
-                  style={{
-                    background: "rgba(255,255,255,0.12)",
-                    color: "var(--color-white)",
-                    borderColor: "rgba(255,255,255,0.28)",
-                  }}
+              <motion.h1
+                id="hero-heading"
+                className="kr-hero-title"
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.05, ease: easeOut }}
+              >
+                Smart Transport &amp; Live Queue Coordination from Farm to Mandi
+              </motion.h1>
+
+              <motion.p
+                className="kr-hero-desc"
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.14, ease: easeOut }}
+              >
+                KisanRoute AI connects farmers, fleet transporters, drivers, and mandi gates in one coordinated workflow — reducing waiting times and improving agricultural transportation.
+              </motion.p>
+
+              <motion.div
+                className="kr-hero-actions"
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.22, ease: easeOut }}
+              >
+                <motion.div
+                  whileHover={shouldReduceMotion ? undefined : { y: -2, scale: 1.01 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+                  transition={{ duration: 0.16 }}
                 >
-                  Explore Features
-                </Link>
-              </div>
+                  <Link to="/register" className="kr-btn kr-hero-cta-primary">
+                    Book Transport Now <ArrowRight size={18} aria-hidden="true" />
+                  </Link>
+                </motion.div>
+
+                <motion.div
+                  whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+                  transition={{ duration: 0.16 }}
+                >
+                  <Link to="/features" className="kr-btn kr-hero-cta-secondary">
+                    Explore Features
+                  </Link>
+                </motion.div>
+              </motion.div>
             </div>
-          </FadeIn>
+
+            <motion.div
+              className="kr-hero-media-wrap"
+              initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.97, y: 14 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.12, ease: easeOut }}
+            >
+              <div className="kr-hero-image-frame">
+                <img
+                  src="/images/kisanroute-hero-farmer.png"
+                  alt="Indian farmer in a red turban and cream kurta standing beside a green agricultural transport truck loaded with harvested crops in a lush green field"
+                  width={1200}
+                  height={900}
+                  loading="eager"
+                  fetchPriority="high"
+                  className="kr-hero-image"
+                />
+                <div className="kr-hero-image-overlay" aria-hidden="true" />
+              </div>
+
+              <motion.aside
+                className="kr-hero-queue-card"
+                aria-label="Illustrative mandi queue preview"
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+                animate={
+                  shouldReduceMotion
+                    ? { opacity: 1, y: 0 }
+                    : { opacity: 1, y: [0, -4, 0] }
+                }
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0.3 }
+                    : {
+                        opacity: { duration: 0.45, delay: 0.3 },
+                        y: {
+                          duration: 4.5,
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                          delay: 0.5,
+                        },
+                      }
+                }
+              >
+                <div className="kr-hero-queue-head">
+                  <span className="kr-hero-queue-title">
+                    <span className="kr-hero-badge-dot" aria-hidden="true" />
+                    Live Mandi Queue
+                  </span>
+                  <span className="kr-hero-queue-tag">Demo Preview</span>
+                </div>
+                <div className="kr-hero-queue-stats">
+                  <div>
+                    <span className="kr-hero-queue-label">Token</span>
+                    <strong className="kr-hero-queue-value">A025</strong>
+                  </div>
+                  <div>
+                    <span className="kr-hero-queue-label">Estimated Wait</span>
+                    <strong className="kr-hero-queue-value">42 min</strong>
+                  </div>
+                  <div>
+                    <span className="kr-hero-queue-label">Farmers Ahead</span>
+                    <strong className="kr-hero-queue-value">07</strong>
+                  </div>
+                </div>
+              </motion.aside>
+            </motion.div>
+          </div>
         </div>
       </section>
 
