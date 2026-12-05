@@ -9,6 +9,12 @@ function getTodayDateString() {
   return new Date().toISOString().slice(0, 10);
 }
 
+function formatQueueTokenNumber(mandiCode, queueDate, sequenceNumber) {
+  const compactDate = queueDate.replace(/-/g, "").slice(2);
+  const paddedSequence = String(sequenceNumber).padStart(3, "0");
+  return `${mandiCode}-${compactDate}-${paddedSequence}`;
+}
+
 const ACTION_BY_STATUS = {
   waiting: "token_issued",
   called: "called_to_gate",
@@ -50,7 +56,7 @@ async function getMandiQueueBoard(mandiId, queueDate = getTodayDateString()) {
       queueDate,
       status: { $in: ["waiting", "called", "at_gate", "unloading"] },
     })
-      .populate("farmer", "name phone district")
+      .populate("farmer", "name")
       .populate("vehicle", "registrationNumber vehicleType")
       .populate("slot", "startTime endTime label")
       .sort({ status: 1, position: 1, sequenceNumber: 1 }),
@@ -107,9 +113,11 @@ async function issueQueueToken(farmerId, payload, io = null) {
   }).sort({ sequenceNumber: -1 });
 
   const sequenceNumber = (lastToken?.sequenceNumber || 0) + 1;
-  const compactDate = queueDate.replace(/-/g, "").slice(2);
-  const paddedSeq = String(sequenceNumber).padStart(3, "0");
-  const tokenNumber = `${mandi.code}-${compactDate}-${paddedSeq}`;
+  const tokenNumber = formatQueueTokenNumber(
+    mandi.code,
+    queueDate,
+    sequenceNumber,
+  );
 
   const waitingAhead = await QueueToken.countDocuments({
     mandi: mandi._id,
@@ -180,8 +188,27 @@ async function updateQueueTokenStatus(tokenId, actor, nextStatus, gateNumber, io
     if (nextStatus !== "cancelled") {
       throw new ApiError(403, "Farmers can only cancel their waiting token");
     }
+    if (token.status !== "waiting") {
+      throw new ApiError(400, "Only waiting queue tokens can be cancelled");
+    }
   } else if (actor.role !== "admin") {
     throw new ApiError(403, "Only mandi admin can advance queue token statuses");
+  } else {
+    const allowedTransitions = {
+      waiting: ["called", "cancelled", "no_show"],
+      called: ["at_gate", "unloading", "completed", "cancelled", "no_show"],
+      at_gate: ["unloading", "completed", "cancelled"],
+      unloading: ["completed"],
+      completed: [],
+      cancelled: [],
+      no_show: [],
+    };
+    if (!(allowedTransitions[token.status] || []).includes(nextStatus)) {
+      throw new ApiError(
+        400,
+        `Cannot transition queue token from '${token.status}' to '${nextStatus}'`,
+      );
+    }
   }
 
   const previousStatus = token.status;
@@ -244,6 +271,8 @@ async function updateQueueTokenStatus(tokenId, actor, nextStatus, gateNumber, io
 
 module.exports = {
   getTodayDateString,
+  formatQueueTokenNumber,
+  recalculateWaitingPositions,
   getMandiQueueBoard,
   issueQueueToken,
   updateQueueTokenStatus,

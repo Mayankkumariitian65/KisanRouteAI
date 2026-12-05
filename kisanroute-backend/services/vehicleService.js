@@ -1,6 +1,7 @@
 const Vehicle = require("../models/Vehicle");
 const User = require("../models/User");
 const ApiError = require("../utils/ApiError");
+const escapeRegex = require("../utils/escapeRegex");
 
 async function listVehicles(query = {}) {
   const {
@@ -15,7 +16,7 @@ async function listVehicles(query = {}) {
 
   const filter = {};
   if (district) {
-    filter.baseDistrict = new RegExp(`^${district.trim()}$`, "i");
+    filter.baseDistrict = new RegExp(`^${escapeRegex(district.trim())}$`, "i");
   }
   if (status) {
     filter.status = status;
@@ -35,8 +36,8 @@ async function listVehicles(query = {}) {
 
   const [items, total] = await Promise.all([
     Vehicle.find(filter)
-      .populate("transporter", "name phone district")
-      .populate("driver", "name phone licenseNumber")
+      .populate("transporter", "name district")
+      .populate("driver", "name licenseNumber")
       .sort({ createdAt: -1 })
       .skip((safePage - 1) * safeLimit)
       .limit(safeLimit),

@@ -73,7 +73,10 @@ deliverySlotSchema.pre("save", function () {
   }
   if (this.status !== "closed") {
     this.status =
-      this.bookedCount >= this.maxCapacityBookings ? "full" : "open";
+      this.bookedCount >= this.maxCapacityBookings ||
+      this.bookedWeightKg >= this.maxWeightKg
+        ? "full"
+        : "open";
   }
 });
 

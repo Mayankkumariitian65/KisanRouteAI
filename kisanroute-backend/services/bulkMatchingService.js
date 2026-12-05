@@ -2,6 +2,7 @@ const BulkGroup = require("../models/BulkGroup");
 const Mandi = require("../models/Mandi");
 const Vehicle = require("../models/Vehicle");
 const ApiError = require("../utils/ApiError");
+const escapeRegex = require("../utils/escapeRegex");
 const { createNotification } = require("./notificationService");
 
 async function listBulkGroups(query = {}) {
@@ -9,7 +10,10 @@ async function listBulkGroups(query = {}) {
   const filter = {};
   if (mandiId) filter.mandi = mandiId;
   if (pickupDistrict) {
-    filter.pickupDistrict = new RegExp(`^${pickupDistrict.trim()}$`, "i");
+    filter.pickupDistrict = new RegExp(
+      `^${escapeRegex(pickupDistrict.trim())}$`,
+      "i",
+    );
   }
   if (status) filter.status = status;
 
@@ -18,10 +22,10 @@ async function listBulkGroups(query = {}) {
 
   const [items, total] = await Promise.all([
     BulkGroup.find(filter)
-      .populate("creator", "name phone district")
+      .populate("creator", "name district")
       .populate("mandi", "name code district")
       .populate("vehicle", "registrationNumber vehicleType capacityKg ratePerKm")
-      .populate("members.farmer", "name phone district")
+      .populate("members.farmer", "name")
       .sort({ createdAt: -1 })
       .skip((safePage - 1) * safeLimit)
       .limit(safeLimit),
@@ -70,7 +74,7 @@ async function createBulkGroup(farmer, payload, io = null) {
     currentWeightKg: initialWeight,
     discountPercent: 20,
     members,
-    status: initialWeight >= targetCapacityKg ? "matched" : "forming",
+    status: "forming",
   });
 
   await createNotification(
@@ -86,9 +90,9 @@ async function createBulkGroup(farmer, payload, io = null) {
   );
 
   return BulkGroup.findById(group._id)
-    .populate("creator", "name phone district")
+    .populate("creator", "name district")
     .populate("mandi", "name code district")
-    .populate("members.farmer", "name phone district");
+    .populate("members.farmer", "name");
 }
 
 async function joinBulkGroup(groupId, farmer, payload, io = null) {
@@ -97,8 +101,16 @@ async function joinBulkGroup(groupId, farmer, payload, io = null) {
     throw new ApiError(404, "Bulk group not found");
   }
 
-  if (!["forming", "matched"].includes(group.status)) {
+  if (group.status !== "forming") {
     throw new ApiError(400, `Cannot join bulk group with status '${group.status}'`);
+  }
+
+  if (
+    group.members.some(
+      (member) => member.farmer.toString() === farmer._id.toString(),
+    )
+  ) {
+    throw new ApiError(409, "You have already joined this bulk group");
   }
 
   const weightKg = Number(payload.quantityKg);
@@ -118,11 +130,18 @@ async function joinBulkGroup(groupId, farmer, payload, io = null) {
   group.currentWeightKg += weightKg;
 
   if (group.currentWeightKg >= group.targetCapacityKg * 0.75) {
-    const candidateVehicle = await Vehicle.findOne({
-      status: "available",
-      capacityKg: { $gte: group.currentWeightKg },
-      baseDistrict: new RegExp(`^${group.pickupDistrict}$`, "i"),
-    }).sort({ capacityKg: 1 });
+    const candidateVehicle = await Vehicle.findOneAndUpdate(
+      {
+        status: "available",
+        capacityKg: { $gte: group.currentWeightKg },
+        baseDistrict: new RegExp(
+          `^${escapeRegex(group.pickupDistrict)}$`,
+          "i",
+        ),
+      },
+      { $set: { status: "booked" } },
+      { new: true },
+    ).sort({ capacityKg: 1 });
 
     if (candidateVehicle) {
       group.vehicle = candidateVehicle._id;
@@ -145,16 +164,19 @@ async function joinBulkGroup(groupId, farmer, payload, io = null) {
   );
 
   return BulkGroup.findById(group._id)
-    .populate("creator", "name phone district")
+    .populate("creator", "name district")
     .populate("mandi", "name code district")
     .populate("vehicle", "registrationNumber vehicleType capacityKg ratePerKm")
-    .populate("members.farmer", "name phone district");
+    .populate("members.farmer", "name");
 }
 
 async function matchVehicleToBulkGroup(groupId, actor, vehicleId, io = null) {
   const group = await BulkGroup.findById(groupId).populate("mandi", "name");
   if (!group) {
     throw new ApiError(404, "Bulk group not found");
+  }
+  if (group.status !== "forming") {
+    throw new ApiError(400, `Cannot match a bulk group with status '${group.status}'`);
   }
 
   const vehicle = await Vehicle.findById(vehicleId);
@@ -173,11 +195,23 @@ async function matchVehicleToBulkGroup(groupId, actor, vehicleId, io = null) {
     throw new ApiError(400, "Vehicle capacity is smaller than current bulk weight");
   }
 
-  group.vehicle = vehicle._id;
-  group.status = "matched";
-  vehicle.status = "booked";
+  const reservedVehicle = await Vehicle.findOneAndUpdate(
+    {
+      _id: vehicle._id,
+      status: "available",
+      capacityKg: { $gte: group.currentWeightKg },
+    },
+    { $set: { status: "booked" } },
+    { new: true },
+  );
+  if (!reservedVehicle) {
+    throw new ApiError(409, "Vehicle is no longer available for this bulk group");
+  }
 
-  await Promise.all([group.save(), vehicle.save()]);
+  group.vehicle = reservedVehicle._id;
+  group.status = "matched";
+
+  await group.save();
 
   const uniqueFarmerIds = [
     ...new Set(group.members.map((m) => m.farmer.toString())),
@@ -189,7 +223,7 @@ async function matchVehicleToBulkGroup(groupId, actor, vehicleId, io = null) {
         {
           userId: farmerId,
           title: "Bulk Group Vehicle Matched",
-          message: `Vehicle ${vehicle.registrationNumber} has been matched to your bulk transport to ${group.mandi?.name || "mandi"}.`,
+          message: `Vehicle ${reservedVehicle.registrationNumber} has been matched to your bulk transport to ${group.mandi?.name || "mandi"}.`,
           type: "bulk",
           relatedModel: "BulkGroup",
           relatedId: group._id,
@@ -200,10 +234,10 @@ async function matchVehicleToBulkGroup(groupId, actor, vehicleId, io = null) {
   );
 
   return BulkGroup.findById(group._id)
-    .populate("creator", "name phone district")
+    .populate("creator", "name district")
     .populate("mandi", "name code district")
     .populate("vehicle", "registrationNumber vehicleType capacityKg ratePerKm")
-    .populate("members.farmer", "name phone district");
+    .populate("members.farmer", "name");
 }
 
 module.exports = {

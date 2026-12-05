@@ -3,6 +3,7 @@ const { getDbStatus } = require("../config/db");
 const ApiError = require("../utils/ApiError");
 const asyncHandler = require("../utils/asyncHandler");
 const generateToken = require("../utils/generateToken");
+const escapeRegex = require("../utils/escapeRegex");
 
 function ensureDatabaseReady() {
   if (getDbStatus() !== "connected") {
@@ -126,7 +127,10 @@ const updateProfile = asyncHandler(async (req, res) => {
 const listDrivers = asyncHandler(async (req, res) => {
   const filter = { role: "driver", isActive: true };
   if (req.query.district) {
-    filter.district = new RegExp(`^${req.query.district.trim()}$`, "i");
+    filter.district = new RegExp(
+      `^${escapeRegex(req.query.district.trim())}$`,
+      "i",
+    );
   }
 
   const drivers = await User.find(filter)

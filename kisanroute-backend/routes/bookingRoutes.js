@@ -11,13 +11,21 @@ const router = express.Router();
 
 router.use(protect);
 
-router.get("/", bookingController.listBookings);
+router.get(
+  "/",
+  authorize("farmer", "transporter", "admin"),
+  bookingController.listBookings,
+);
 router.post(
   "/ai-advice",
   authorize("farmer", "admin"),
   bookingController.getBookingAiAdvice,
 );
-router.get("/:id", bookingController.getBookingById);
+router.get(
+  "/:id",
+  authorize("farmer", "transporter", "admin"),
+  bookingController.getBookingById,
+);
 router.post(
   "/",
   authorize("farmer", "admin"),

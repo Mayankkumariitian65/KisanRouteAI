@@ -5,7 +5,7 @@ import Button from "../../components/common/Button";
 import PageTransition from "../../components/common/PageTransition";
 import { useAuth } from "../../hooks/useAuth";
 import { BIHAR_DISTRICTS, ROLE_HOME_PATHS } from "../../utils/constants";
-import { isValidIndianPhone } from "../../utils/validators";
+import { isValidEmail, isValidIndianPhone } from "../../utils/validators";
 
 export function Register() {
   const { register } = useAuth();
@@ -34,6 +34,10 @@ export function Register() {
 
     if (!isValidIndianPhone(form.phone)) {
       setError("Enter a valid 10-digit Indian mobile number starting with 6-9.");
+      return;
+    }
+    if (!isValidEmail(form.email)) {
+      setError("Enter a valid email address.");
       return;
     }
 

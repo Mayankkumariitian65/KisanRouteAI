@@ -26,8 +26,8 @@ const getMyVehicles = asyncHandler(async (req, res) => {
 
 const getVehicleById = asyncHandler(async (req, res) => {
   const vehicle = await Vehicle.findById(req.params.id)
-    .populate("transporter", "name phone district")
-    .populate("driver", "name phone licenseNumber");
+    .populate("transporter", "name district")
+    .populate("driver", "name licenseNumber");
 
   if (!vehicle) {
     throw new ApiError(404, "Vehicle not found");

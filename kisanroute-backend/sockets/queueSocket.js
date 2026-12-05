@@ -1,4 +1,6 @@
 const { verifyToken } = require("../utils/generateToken");
+const Trip = require("../models/Trip");
+const mongoose = require("mongoose");
 
 function initQueueSocket(io) {
   io.use((socket, next) => {
@@ -39,9 +41,37 @@ function initQueueSocket(io) {
       }
     });
 
-    socket.on("trip:join", (tripId) => {
-      if (typeof tripId === "string" && tripId.trim()) {
-        socket.join(`trip:${tripId.trim()}`);
+    socket.on("trip:join", async (tripId) => {
+      if (!socket.user?.id || !mongoose.isValidObjectId(tripId)) {
+        socket.emit("trip:error", {
+          message: "You are not authorized to view this trip.",
+        });
+        return;
+      }
+
+      try {
+        const trip = await Trip.findById(tripId).populate("booking", "farmer");
+        const userId = socket.user.id;
+        const isTripParticipant =
+          trip &&
+          (socket.user.role === "admin" ||
+            trip.driver.toString() === userId ||
+            trip.transporter.toString() === userId ||
+            trip.booking?.farmer?.toString() === userId);
+
+        if (!isTripParticipant) {
+          socket.emit("trip:error", {
+            message: "You are not authorized to view this trip.",
+          });
+          return;
+        }
+
+        socket.join(`trip:${tripId}`);
+      } catch (error) {
+        console.error("[Socket trip join] Membership check failed:", error.name);
+        socket.emit("trip:error", {
+          message: "Unable to authorize trip updates.",
+        });
       }
     });
 

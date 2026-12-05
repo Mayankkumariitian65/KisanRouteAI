@@ -14,10 +14,10 @@ const listBulkGroups = asyncHandler(async (req, res) => {
 
 const getBulkGroupById = asyncHandler(async (req, res) => {
   const group = await BulkGroup.findById(req.params.id)
-    .populate("creator", "name phone district")
+    .populate("creator", "name district")
     .populate("mandi", "name code district")
     .populate("vehicle", "registrationNumber vehicleType capacityKg ratePerKm")
-    .populate("members.farmer", "name phone district");
+    .populate("members.farmer", "name");
 
   if (!group) {
     throw new ApiError(404, "Bulk group not found");

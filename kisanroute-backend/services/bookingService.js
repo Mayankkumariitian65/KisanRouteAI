@@ -47,7 +47,17 @@ async function createBooking(farmerId, payload, io = null) {
         _id: payload.slotId,
         mandi: mandi._id,
         status: "open",
-        $expr: { $lt: ["$bookedCount", "$maxCapacityBookings"] },
+        $expr: {
+          $and: [
+            { $lt: ["$bookedCount", "$maxCapacityBookings"] },
+            {
+              $lte: [
+                { $add: ["$bookedWeightKg", Number(payload.quantityKg)] },
+                "$maxWeightKg",
+              ],
+            },
+          ],
+        },
       },
       {
         $inc: {
@@ -62,7 +72,10 @@ async function createBooking(farmerId, payload, io = null) {
       throw new ApiError(400, "Selected delivery slot is full, closed, or invalid for this mandi");
     }
 
-    if (slot.bookedCount >= slot.maxCapacityBookings) {
+    if (
+      slot.bookedCount >= slot.maxCapacityBookings ||
+      slot.bookedWeightKg >= slot.maxWeightKg
+    ) {
       slot.status = "full";
       await slot.save();
     }

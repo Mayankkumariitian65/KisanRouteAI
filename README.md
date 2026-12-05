@@ -98,6 +98,7 @@ npm run dev
 ### Backend (`kisanroute-backend`)
 - `npm run dev` — Start API server with nodemon
 - `npm start` — Start API server with Node.js
+- `npm test` — Run backend unit and API behavior tests
 - `npm run verify:db` — Verify MongoDB connection and CRUD across all 10 models
 - `npm run seed` — Non-destructive optional demo data seeding
 
@@ -106,6 +107,7 @@ npm run dev
 - `npm run build` — Build production bundle to `dist/`
 - `npm run preview` — Preview production build
 - `npm run lint` — Run `oxlint`
+- `npm test` — Run frontend form-validator tests
 
 ## API Endpoints Overview
 

@@ -134,7 +134,7 @@ export function QueueManagement() {
               {board.tokens.map((tok) => (
                 <tr key={tok._id}>
                   <td><strong>{tok.tokenNumber}</strong></td>
-                  <td>{tok.farmer?.name} ({tok.farmer?.phone})</td>
+                  <td>{tok.farmer?.name || "Farmer"}</td>
                   <td>Gate {tok.gateNumber}</td>
                   <td>
                     <span className={`kr-badge kr-badge--${STATUS_BADGE_MAP[tok.status] || "neutral"}`}>

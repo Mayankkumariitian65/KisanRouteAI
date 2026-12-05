@@ -141,7 +141,7 @@ export function Home() {
             >
               <div className="kr-hero-image-frame">
                 <img
-                  src="/images/kisanroute-hero-farmer.png.png"
+                  src="/images/kisanroute-hero-farmer.webp"
                   alt="Indian farmer standing beside a crop-loaded agricultural transport truck in a green field"
                   className="hero-farmer-image"
                   fetchPriority="high"

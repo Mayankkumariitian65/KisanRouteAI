@@ -8,6 +8,7 @@ const User = require("../models/User");
 const Vehicle = require("../models/Vehicle");
 const ApiError = require("../utils/ApiError");
 const asyncHandler = require("../utils/asyncHandler");
+const escapeRegex = require("../utils/escapeRegex");
 const { getTodayDateString } = require("../services/queueService");
 
 const getAnalytics = asyncHandler(async (_req, res) => {
@@ -83,9 +84,11 @@ const listUsers = asyncHandler(async (req, res) => {
   const { role, search, district, page = 1, limit = 25 } = req.query;
   const filter = {};
   if (role) filter.role = role;
-  if (district) filter.district = new RegExp(`^${district.trim()}$`, "i");
+  if (district) {
+    filter.district = new RegExp(`^${escapeRegex(district.trim())}$`, "i");
+  }
   if (search) {
-    const rx = new RegExp(search.trim(), "i");
+    const rx = new RegExp(escapeRegex(search.trim()), "i");
     filter.$or = [{ name: rx }, { phone: rx }, { district: rx }];
   }
 
@@ -142,10 +145,10 @@ const listMandis = asyncHandler(async (req, res) => {
     filter.isActive = true;
   }
   if (district) {
-    filter.district = new RegExp(`^${district.trim()}$`, "i");
+    filter.district = new RegExp(`^${escapeRegex(district.trim())}$`, "i");
   }
   if (search) {
-    const rx = new RegExp(search.trim(), "i");
+    const rx = new RegExp(escapeRegex(search.trim()), "i");
     filter.$or = [{ name: rx }, { district: rx }, { code: rx }, { supportedCrops: rx }];
   }
 
