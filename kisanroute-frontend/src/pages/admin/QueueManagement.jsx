@@ -113,10 +113,10 @@ export function QueueManagement() {
       {error ? <div className="kr-alert kr-alert--error" role="alert">{error}</div> : null}
 
       {loading ? (
-        <Loader rows={4} />
+        <Loader variant="table" rows={5} />
       ) : !board?.tokens?.length ? (
         <div className="kr-empty-state">
-          <p>No active queue tokens for this mandi today.</p>
+          <p style={{ margin: 0 }}>No active queue tokens for this mandi today.</p>
         </div>
       ) : (
         <div className="kr-table-wrap">

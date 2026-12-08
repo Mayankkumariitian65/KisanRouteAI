@@ -41,3 +41,20 @@ dialog.kr-dialog[open] {
     animation: kr-fade-up 200ms var(--ease-out) both;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .kr-card--interactive:hover .kr-card-media img {
+    transform: none;
+  }
+
+  .kr-btn:hover,
+  .kr-btn:active,
+  .kr-stat-card:hover {
+    transform: none;
+  }
+
+  .kr-skeleton,
+  .kr-typing-dots span {
+    animation: none;
+  }
+}

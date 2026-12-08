@@ -95,7 +95,7 @@ export function AvailableVehicles() {
       {error ? <div className="kr-alert kr-alert--error" role="alert">{error}</div> : null}
 
       {loading ? (
-        <Loader rows={4} />
+        <Loader variant="cards" rows={3} />
       ) : vehicles.length === 0 ? (
         <div className="kr-empty-state">
           <p>No available vehicles match these filters right now.</p>

@@ -92,9 +92,9 @@ export async function fetchBookingAiAdvice(payload) {
   return data.data;
 }
 
-export async function fetchAdminAnalytics() {
-  if (isDemoModeActive()) return demoGetAdminAnalytics();
-  const { data } = await api.get("/admin/analytics");
+export async function fetchAdminAnalytics(params = {}) {
+  if (isDemoModeActive()) return demoGetAdminAnalytics(params);
+  const { data } = await api.get("/admin/analytics", { params });
   return data.data;
 }
 

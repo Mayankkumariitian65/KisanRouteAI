@@ -1,12 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
+import { CheckCircle2, ClipboardList, Clock, IndianRupee, Truck } from "lucide-react";
+import SmartEtaCard from "../../components/ai/SmartEtaCard";
 import BookingCard from "../../components/cards/BookingCard";
 import VehicleCard from "../../components/cards/VehicleCard";
+import AnalyticsChart from "../../components/common/AnalyticsChart";
 import Loader from "../../components/common/Loader";
+import LogisticsMap from "../../components/common/LogisticsMap";
 import PageTransition from "../../components/common/PageTransition";
 import { useAuth } from "../../hooks/useAuth";
-import { fetchBookings } from "../../services/bookingService";
+import { fetchSmartEta } from "../../services/aiService";
+import { fetchBookings, fetchMandis } from "../../services/bookingService";
 import { fetchMyVehicles, fetchTrips } from "../../services/vehicleService";
 import { formatCurrency } from "../../utils/formatDate";
 
@@ -15,27 +20,75 @@ export function TransporterDashboard() {
   const [vehicles, setVehicles] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [trips, setTrips] = useState([]);
+  const [mandis, setMandis] = useState([]);
+  const [etaContext, setEtaContext] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     Promise.all([
-      fetchMyVehicles({ limit: 20 }),
-      fetchBookings({ limit: 20 }),
-      fetchTrips({ limit: 20 }),
+      fetchMyVehicles({ limit: 40 }),
+      fetchBookings({ limit: 40 }),
+      fetchTrips({ limit: 40 }),
+      fetchMandis({ limit: 30 }),
+      fetchSmartEta({ role: "transporter" }).catch(() => null),
     ])
-      .then(([vRes, bRes, tRes]) => {
+      .then(([vRes, bRes, tRes, mRes, smartEtaData]) => {
         setVehicles(vRes.data || []);
         setBookings(bRes.data || []);
         setTrips(tRes.data || []);
+        setMandis(mRes.data || []);
+        setEtaContext(smartEtaData);
       })
       .catch((err) => setError(err.message || "Failed to load fleet dashboard."))
       .finally(() => setLoading(false));
   }, []);
 
+  const availableRequests = bookings.filter((b) =>
+    ["pending", "confirmed"].includes(b.status),
+  ).length;
+  const completedDeliveries = trips.filter((t) => t.status === "completed").length;
+  const pendingDeliveries = trips.filter((t) =>
+    !["completed", "cancelled"].includes(t.status),
+  ).length;
   const estimatedTotalFreight = bookings
     .filter((b) => b.status !== "cancelled")
     .reduce((sum, b) => sum + Number(b.estimatedFare || 0), 0);
+
+  const vehicleStatusData = useMemo(() => {
+    if (vehicles.length === 0) return null;
+    const counts = vehicles.reduce((acc, v) => {
+      acc[v.status] = (acc[v.status] || 0) + 1;
+      return acc;
+    }, {});
+    return {
+      labels: Object.keys(counts).map((s) => s.replace(/_/g, " ")),
+      datasets: [
+        {
+          data: Object.values(counts),
+          backgroundColor: ["#176B3A", "#C6F36A", "#0B1F16", "#66736B"],
+          borderColor: "#FFFFFF",
+          borderWidth: 1,
+        },
+      ],
+    };
+  }, [vehicles]);
+
+  const tripPerformanceData = useMemo(() => {
+    if (bookings.length === 0) return null;
+    const topBookings = bookings.slice(0, 6);
+    return {
+      labels: topBookings.map((b) => b.bookingCode || b.cropType),
+      datasets: [
+        {
+          label: "Estimated Fare (INR)",
+          data: topBookings.map((b) => Number(b.estimatedFare || 0)),
+          backgroundColor: "#153B28",
+          borderRadius: 6,
+        },
+      ],
+    };
+  }, [bookings]);
 
   return (
     <PageTransition>
@@ -49,7 +102,9 @@ export function TransporterDashboard() {
           <h1 style={{ fontSize: "1.75rem", marginBottom: "0.25rem" }}>
             Fleet Overview — {user?.name}
           </h1>
-          <p style={{ margin: 0 }}>Manage vehicles, driver assignments, and incoming transport bookings.</p>
+          <p style={{ margin: 0 }}>
+            Assigned bookings, vehicle utilization, delivery history, and fleet corridor map.
+          </p>
         </div>
         <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap" }}>
           <Link to="/transporter/vehicles" className="kr-btn kr-btn--primary kr-btn--sm">
@@ -64,33 +119,77 @@ export function TransporterDashboard() {
       {error ? <div className="kr-alert kr-alert--error" role="alert">{error}</div> : null}
 
       {loading ? (
-        <Loader rows={4} />
+        <Loader variant="dashboard" />
       ) : (
-        <>
+        <div style={{ display: "grid", gap: "1.5rem" }}>
           <div className="kr-stats-grid">
             <div className="kr-stat-card">
-              <span className="kr-stat-label">Registered Vehicles</span>
-              <span className="kr-stat-value">{vehicles.length}</span>
-            </div>
-            <div className="kr-stat-card">
-              <span className="kr-stat-label">Available Now</span>
+              <div className="kr-stat-card-top">
+                <span className="kr-stat-label">Fleet Vehicles (Available / Total)</span>
+                <span className="kr-stat-icon" aria-hidden="true"><Truck size={17} /></span>
+              </div>
               <span className="kr-stat-value">
-                {vehicles.filter((v) => v.status === "available").length}
+                {vehicles.filter((v) => v.status === "available").length} / {vehicles.length}
               </span>
             </div>
             <div className="kr-stat-card">
-              <span className="kr-stat-label">Fleet Bookings</span>
-              <span className="kr-stat-value">{bookings.length}</span>
+              <div className="kr-stat-card-top">
+                <span className="kr-stat-label">Available Requests</span>
+                <span className="kr-stat-icon" aria-hidden="true"><ClipboardList size={17} /></span>
+              </div>
+              <span className="kr-stat-value">{availableRequests}</span>
             </div>
             <div className="kr-stat-card">
-              <span className="kr-stat-label">Est. Fleet Freight</span>
+              <div className="kr-stat-card-top">
+                <span className="kr-stat-label">Pending Deliveries</span>
+                <span className="kr-stat-icon" aria-hidden="true"><Clock size={17} /></span>
+              </div>
+              <span className="kr-stat-value">{pendingDeliveries}</span>
+            </div>
+            <div className="kr-stat-card">
+              <div className="kr-stat-card-top">
+                <span className="kr-stat-label">Completed Deliveries</span>
+                <span className="kr-stat-icon" aria-hidden="true"><CheckCircle2 size={17} /></span>
+              </div>
+              <span className="kr-stat-value">{completedDeliveries}</span>
+            </div>
+            <div className="kr-stat-card">
+              <div className="kr-stat-card-top">
+                <span className="kr-stat-label">Est. Fleet Freight</span>
+                <span className="kr-stat-icon" aria-hidden="true"><IndianRupee size={17} /></span>
+              </div>
               <span className="kr-stat-value">{formatCurrency(estimatedTotalFreight)}</span>
             </div>
-            <div className="kr-stat-card">
-              <span className="kr-stat-label">Active / Past Trips</span>
-              <span className="kr-stat-value">{trips.length}</span>
-            </div>
           </div>
+
+          <SmartEtaCard etaContext={etaContext} assistantPath="/transporter/assistant" compact />
+
+          <div className="kr-grid-2">
+            <AnalyticsChart
+              type="doughnut"
+              title="Fleet Utilization & Status"
+              subtitle="Distribution of your registered vehicles"
+              data={vehicleStatusData}
+              empty={vehicles.length === 0}
+              emptyMessage="Register vehicles to view fleet utilization."
+            />
+            <AnalyticsChart
+              type="bar"
+              title="Assigned Booking Fare Estimates"
+              subtitle="Estimated freight across recent fleet bookings"
+              data={tripPerformanceData}
+              empty={bookings.length === 0}
+              emptyMessage="No fleet bookings assigned yet."
+            />
+          </div>
+
+          <LogisticsMap
+            mandis={mandis}
+            bookings={bookings}
+            vehicles={vehicles}
+            title="Fleet Vehicles, Mandis & Pickup Corridors"
+            height={340}
+          />
 
           <div className="kr-grid-2">
             <section>
@@ -129,7 +228,7 @@ export function TransporterDashboard() {
               )}
             </section>
           </div>
-        </>
+        </div>
       )}
     </PageTransition>
   );

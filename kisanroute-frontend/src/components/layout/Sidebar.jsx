@@ -9,6 +9,7 @@ import {
   ListOrdered,
   LogOut,
   MapPin,
+  Sparkles,
   Sprout,
   Truck,
   UserCircle,
@@ -28,6 +29,7 @@ const NAV_ITEMS_BY_ROLE = {
     { to: "/farmer/bookings", label: "My Bookings", icon: ClipboardList },
     { to: "/farmer/track", label: "Track Vehicle", icon: MapPin },
     { to: "/farmer/notifications", label: "Notifications", icon: Bell },
+    { to: "/farmer/assistant", label: "AI & Smart ETA", icon: Sparkles },
     { to: "/farmer/profile", label: "Profile", icon: UserCircle },
   ],
   transporter: [
@@ -36,14 +38,17 @@ const NAV_ITEMS_BY_ROLE = {
     { to: "/transporter/vehicles", label: "My Vehicles", icon: Truck },
     { to: "/transporter/drivers", label: "Drivers", icon: Users },
     { to: "/transporter/trips", label: "Trip History", icon: MapPin },
+    { to: "/transporter/assistant", label: "AI Fleet Insights", icon: Sparkles },
   ],
   driver: [
     { to: "/driver/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { to: "/driver/trips", label: "Assigned Trips", icon: MapPin },
+    { to: "/driver/assistant", label: "AI Trip Assistant", icon: Sparkles },
   ],
   admin: [
     { to: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+    { to: "/admin/assistant", label: "AI Ops Assistant", icon: Sparkles },
     { to: "/admin/mandis", label: "Manage Mandis", icon: Building2 },
     { to: "/admin/slots", label: "Manage Slots", icon: CalendarClock },
     { to: "/admin/queue", label: "Queue Management", icon: ListOrdered },

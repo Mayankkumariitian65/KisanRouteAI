@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, useNavigate } from "react-router-dom";
 import { Check, Eye, EyeOff, Sprout } from "lucide-react";
+import { SITE_IMAGES } from "../../assets/images";
 import Button from "../../components/common/Button";
 import PageTransition from "../../components/common/PageTransition";
 import { useAuth } from "../../hooks/useAuth";
@@ -70,8 +71,8 @@ export function Register() {
           <div className="kr-auth-split">
             <aside className="kr-auth-aside" aria-label="Account benefits">
               <img
-                src="/images/kisanroute-hero-farmer.webp"
-                alt=""
+                src={SITE_IMAGES.farmerCommunityCoop}
+                alt="Farmers collaborating together in lush green paddy fields"
                 className="kr-auth-aside-img"
                 aria-hidden="true"
               />

@@ -4,8 +4,10 @@
     gap: 2rem;
   }
 
-  .kr-glass-card {
+  .kr-glass-card,
+  .kr-hero-visual-stack {
     justify-self: start;
+    justify-items: start;
   }
 
   .kr-timeline-track {
@@ -16,11 +18,13 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .kr-auth-split {
+  .kr-auth-split,
+  .kr-ai-workspace-grid {
     grid-template-columns: 1fr;
   }
 
-  .kr-grid-3 {
+  .kr-grid-3,
+  .kr-grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -84,7 +88,8 @@
 
   .kr-timeline,
   .kr-grid-2,
-  .kr-grid-3 {
+  .kr-grid-3,
+  .kr-grid-4 {
     grid-template-columns: 1fr;
   }
 
@@ -95,6 +100,16 @@
 
   .kr-dashboard-content {
     padding: 1rem;
+  }
+
+  .kr-eta-stepper {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 0.65rem;
+  }
+
+  .kr-ai-fab-wrap {
+    right: 0.9rem;
+    bottom: 0.9rem;
   }
 
   .section {

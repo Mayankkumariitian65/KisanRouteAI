@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { X } from "lucide-react";
 import DashboardNavbar from "./DashboardNavbar";
 import Sidebar from "./Sidebar";
+
+const FloatingAiAssistant = lazy(() => import("../ai/FloatingAiAssistant"));
 
 export function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -56,6 +58,9 @@ export function DashboardLayout() {
           <Outlet key={resetVersion} />
         </main>
       </div>
+      <Suspense fallback={null}>
+        <FloatingAiAssistant />
+      </Suspense>
     </div>
   );
 }

@@ -1,33 +1,8 @@
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import PageTransition from "../../components/common/PageTransition";
-
-const STEPS = [
-  {
-    step: "01",
-    title: "Select Mandi & Delivery Slot",
-    detail:
-      "Farmers pick a target mandi, crop type, quantity, and an open unloading time window.",
-  },
-  {
-    step: "02",
-    title: "Book Dedicated or Bulk Transport",
-    detail:
-      "Choose an available vehicle directly or join a district Bulk Group to split freight costs with nearby growers.",
-  },
-  {
-    step: "03",
-    title: "Driver Dispatch & Checkpoints",
-    detail:
-      "Transporters assign a verified driver who updates trip checkpoints and coordinates en route to the mandi.",
-  },
-  {
-    step: "04",
-    title: "Digital Queue Token & Gate Call",
-    detail:
-      "Generate a digital queue token, watch live position updates via Socket.IO, and proceed directly to your assigned gate.",
-  },
-];
+import FAQSection from "../../components/home/FAQSection";
+import HowItWorksSection from "../../components/home/HowItWorksSection";
 
 export function HowItWorks() {
   return (
@@ -42,39 +17,36 @@ export function HowItWorks() {
         <meta property="og:title" content="How It Works — KisanRoute AI" />
         <meta
           property="og:description"
-          content="Four transparent steps connecting rural farm gates with organized mandi unloading yards."
+          content="Six transparent steps connecting rural farm gates with organized mandi unloading yards."
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://kisanroute.in/how-it-works" />
       </Helmet>
 
-      <section className="section">
+      <HowItWorksSection />
+      <FAQSection />
+
+      <section className="section" style={{ paddingTop: "0" }}>
         <div className="container">
-          <div style={{ maxWidth: "680px", marginBottom: "2.5rem" }}>
-            <span className="kr-badge kr-badge--lime" style={{ marginBottom: "0.75rem" }}>
-              Workflow
-            </span>
-            <h1>How KisanRoute AI Works</h1>
-            <p>
-              Four transparent steps connecting rural farm gates with organized mandi unloading yards.
-            </p>
+          <div className="kr-final-cta">
+            <div style={{ maxWidth: "560px" }}>
+              <span className="kr-badge kr-badge--lime" style={{ marginBottom: "0.75rem" }}>
+                Ready to Dispatch
+              </span>
+              <h2 style={{ marginBottom: "0.5rem" }}>Start Your Farm-to-Mandi Workflow</h2>
+              <p style={{ marginBottom: 0 }}>
+                Register as a farmer, fleet transporter, or driver to reserve delivery slots and receive live queue tokens.
+              </p>
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.85rem" }}>
+              <Link to="/booking" className="kr-btn kr-btn--lime">
+                Book Transport Now
+              </Link>
+              <Link to="/register" className="kr-btn kr-btn--outline-light">
+                Create Account
+              </Link>
+            </div>
           </div>
-
-          <div className="kr-grid-2" style={{ marginBottom: "2.5rem" }}>
-            {STEPS.map((item) => (
-              <article key={item.step} className="kr-card">
-                <span className="kr-badge kr-badge--forest" style={{ marginBottom: "0.85rem" }}>
-                  Step {item.step}
-                </span>
-                <h3>{item.title}</h3>
-                <p style={{ marginBottom: 0 }}>{item.detail}</p>
-              </article>
-            ))}
-          </div>
-
-          <Link to="/register" className="kr-btn kr-btn--primary">
-            Start Using KisanRoute AI
-          </Link>
         </div>
       </section>
     </PageTransition>

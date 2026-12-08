@@ -9,6 +9,7 @@ const errorMiddleware = require("./middleware/errorMiddleware");
 const notFoundMiddleware = require("./middleware/notFoundMiddleware");
 
 const adminRoutes = require("./routes/adminRoutes");
+const aiRoutes = require("./routes/aiRoutes");
 const authRoutes = require("./routes/authRoutes");
 const bookingRoutes = require("./routes/bookingRoutes");
 const bulkRoutes = require("./routes/bulkRoutes");
@@ -67,6 +68,7 @@ app.get("/api/health", (_request, response) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/ai", aiRoutes);
 app.use("/api/mandis", mandiRoutes);
 app.use("/api/slots", slotRoutes);
 app.use("/api/vehicles", vehicleRoutes);

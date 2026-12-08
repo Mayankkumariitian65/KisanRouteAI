@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useParams } from "react-router-dom";
+import { AlertTriangle } from "lucide-react";
+import SmartEtaCard from "../../components/ai/SmartEtaCard";
 import Button from "../../components/common/Button";
 import Loader from "../../components/common/Loader";
 import PageTransition from "../../components/common/PageTransition";
+import { useAuth } from "../../hooks/useAuth";
+import { fetchSmartEta, reportTripDelay } from "../../services/aiService";
 import {
   fetchTripById,
   updateTripLocation,
@@ -22,20 +26,29 @@ const DRIVER_NEXT_STATUSES = [
 
 export function TripDetails() {
   const { id } = useParams();
+  const { isDemoMode } = useAuth();
   const [trip, setTrip] = useState(null);
   const [etaEstimate, setEtaEstimate] = useState(null);
+  const [etaContext, setEtaContext] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [note, setNote] = useState("");
+  const [delayReason, setDelayReason] = useState("");
+  const [delayMinutes, setDelayMinutes] = useState(20);
+  const [reportingDelay, setReportingDelay] = useState(false);
   const [coords, setCoords] = useState({ lat: "25.5941", lng: "85.1376" });
 
   const load = useCallback(async () => {
     setError("");
     try {
-      const res = await fetchTripById(id);
+      const [res, smartData] = await Promise.all([
+        fetchTripById(id),
+        fetchSmartEta({ tripId: id, role: "driver" }).catch(() => null),
+      ]);
       setTrip(res.data);
       setEtaEstimate(res.etaEstimate || null);
+      setEtaContext(smartData);
       if (res.data?.currentCoordinates?.lat) {
         setCoords({
           lat: String(res.data.currentCoordinates.lat),
@@ -51,11 +64,15 @@ export function TripDetails() {
 
   useEffect(() => {
     let active = true;
-    fetchTripById(id)
-      .then((res) => {
+    Promise.all([
+      fetchTripById(id),
+      fetchSmartEta({ tripId: id, role: "driver" }).catch(() => null),
+    ])
+      .then(([res, smartData]) => {
         if (!active) return;
         setTrip(res.data);
         setEtaEstimate(res.etaEstimate || null);
+        setEtaContext(smartData);
         if (res.data?.currentCoordinates?.lat) {
           setCoords({
             lat: String(res.data.currentCoordinates.lat),
@@ -103,6 +120,34 @@ export function TripDetails() {
     }
   };
 
+  const handleDelaySubmit = async (e) => {
+    e.preventDefault();
+    if (!delayReason.trim()) return;
+    setError("");
+    setMessage("");
+    setReportingDelay(true);
+    try {
+      if (isDemoMode) {
+        await updateTripStatus(id, {
+          status: trip?.status || "in_transit",
+          note: `DELAY (+${delayMinutes}m): ${delayReason.trim()}`,
+        });
+      } else {
+        await reportTripDelay(id, {
+          reason: delayReason.trim(),
+          delayMinutes: Number(delayMinutes) || 20,
+        });
+      }
+      setDelayReason("");
+      setMessage(`Delay notice (+${delayMinutes} mins) logged and sent.`);
+      await load();
+    } catch (err) {
+      setError(err.message || "Unable to report delay.");
+    } finally {
+      setReportingDelay(false);
+    }
+  };
+
   if (loading) return <Loader rows={4} />;
 
   return (
@@ -132,7 +177,10 @@ export function TripDetails() {
       {message ? <div className="kr-alert kr-alert--success" role="status">{message}</div> : null}
 
       {trip ? (
-        <div className="kr-grid-2">
+        <div style={{ display: "grid", gap: "1.25rem" }}>
+          <SmartEtaCard etaContext={etaContext} assistantPath="/driver/assistant" />
+
+          <div className="kr-grid-2">
           <div className="kr-card">
             <h3>Update Trip Milestone</h3>
             {etaEstimate ? (
@@ -203,12 +251,61 @@ export function TripDetails() {
                 <ul style={{ margin: "0.5rem 0 0", paddingLeft: "1.1rem", fontSize: "0.86rem", color: "var(--color-muted)" }}>
                   {trip.checkpoints.map((cp, idx) => (
                     <li key={idx}>
-                      {cp.label} — {formatDateTime(cp.timestamp)}
+                      {cp.label} {cp.note ? `— ${cp.note}` : ""} — {formatDateTime(cp.timestamp)}
                     </li>
                   ))}
                 </ul>
               </div>
             ) : null}
+
+            {!["completed", "cancelled"].includes(trip.status) ? (
+              <form
+                onSubmit={handleDelaySubmit}
+                style={{
+                  marginTop: "1.25rem",
+                  borderTop: "1px solid var(--color-border)",
+                  paddingTop: "1rem",
+                }}
+              >
+                <strong style={{ display: "flex", alignItems: "center", gap: "0.4rem", marginBottom: "0.65rem", fontSize: "0.94rem", color: "var(--color-forest)" }}>
+                  <AlertTriangle size={16} color="var(--color-primary)" aria-hidden="true" />
+                  Report Delay &amp; Update ETA
+                </strong>
+                <div className="kr-form-grid">
+                  <div className="kr-field">
+                    <label className="kr-label" htmlFor="tr-delay-reason">Delay Reason</label>
+                    <input
+                      id="tr-delay-reason"
+                      type="text"
+                      className="kr-input"
+                      value={delayReason}
+                      onChange={(e) => setDelayReason(e.target.value)}
+                      placeholder="e.g. Highway diversion near gate"
+                      minLength={3}
+                      maxLength={300}
+                      required
+                    />
+                  </div>
+                  <div className="kr-field">
+                    <label className="kr-label" htmlFor="tr-delay-mins">Est. Delay (mins)</label>
+                    <input
+                      id="tr-delay-mins"
+                      type="number"
+                      className="kr-input"
+                      min={5}
+                      max={360}
+                      value={delayMinutes}
+                      onChange={(e) => setDelayMinutes(Number(e.target.value))}
+                      required
+                    />
+                  </div>
+                </div>
+                <Button type="submit" size="sm" variant="secondary" loading={reportingDelay}>
+                  Report Delay
+                </Button>
+              </form>
+            ) : null}
+          </div>
           </div>
         </div>
       ) : null}

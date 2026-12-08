@@ -40,7 +40,7 @@ export function Footer() {
                 <li><Link to="/">Home</Link></li>
                 <li><Link to="/features">Features</Link></li>
                 <li><Link to="/how-it-works">How It Works</Link></li>
-                <li><Link to="/#solutions">Solutions</Link></li>
+                <li><Link to="/features#solutions">Solutions</Link></li>
               </ul>
             </div>
 

@@ -1,21 +1,31 @@
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
+import { CheckCircle2, Navigation, Truck } from "lucide-react";
+import SmartEtaCard from "../../components/ai/SmartEtaCard";
 import Loader from "../../components/common/Loader";
 import PageTransition from "../../components/common/PageTransition";
 import { useAuth } from "../../hooks/useAuth";
+import { fetchSmartEta } from "../../services/aiService";
 import { fetchTrips } from "../../services/vehicleService";
 import { STATUS_BADGE_MAP } from "../../utils/constants";
 
 export function DriverDashboard() {
   const { user } = useAuth();
   const [trips, setTrips] = useState([]);
+  const [etaContext, setEtaContext] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetchTrips({ limit: 15 })
-      .then((res) => setTrips(res.data || []))
+    Promise.all([
+      fetchTrips({ limit: 15 }),
+      fetchSmartEta({ role: "driver" }).catch(() => null),
+    ])
+      .then(([res, smartEtaData]) => {
+        setTrips(res.data || []);
+        setEtaContext(smartEtaData);
+      })
       .catch((err) => setError(err.message || "Failed to load driver trips."))
       .finally(() => setLoading(false));
   }, []);
@@ -46,21 +56,40 @@ export function DriverDashboard() {
       {error ? <div className="kr-alert kr-alert--error" role="alert">{error}</div> : null}
 
       {loading ? (
-        <Loader rows={3} />
+        <Loader variant="dashboard" />
       ) : (
         <>
           <div className="kr-stats-grid">
             <div className="kr-stat-card">
-              <span className="kr-stat-label">Active Assigned Trips</span>
+              <div className="kr-stat-card-top">
+                <span className="kr-stat-label">Active Assigned Trips</span>
+                <span className="kr-stat-icon" aria-hidden="true"><Navigation size={17} /></span>
+              </div>
               <span className="kr-stat-value">{activeTrips.length}</span>
             </div>
             <div className="kr-stat-card">
-              <span className="kr-stat-label">Completed Trips</span>
+              <div className="kr-stat-card-top">
+                <span className="kr-stat-label">Completed Trips</span>
+                <span className="kr-stat-icon" aria-hidden="true"><CheckCircle2 size={17} /></span>
+              </div>
               <span className="kr-stat-value">
                 {trips.filter((t) => t.status === "completed").length}
               </span>
             </div>
+            <div className="kr-stat-card">
+              <div className="kr-stat-card-top">
+                <span className="kr-stat-label">Total Recorded Trips</span>
+                <span className="kr-stat-icon" aria-hidden="true"><Truck size={17} /></span>
+              </div>
+              <span className="kr-stat-value">{trips.length}</span>
+            </div>
           </div>
+
+          {etaContext ? (
+            <div style={{ marginBottom: "1.5rem" }}>
+              <SmartEtaCard etaContext={etaContext} assistantPath="/driver/assistant" compact />
+            </div>
+          ) : null}
 
           {activeTrips.length === 0 ? (
             <div className="kr-empty-state">
@@ -69,7 +98,7 @@ export function DriverDashboard() {
           ) : (
             <div className="kr-grid-2">
               {activeTrips.map((t) => (
-                <article key={t._id} className="kr-card">
+                <article key={t._id} className="kr-card kr-card--interactive">
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.65rem" }}>
                     <strong>{t.tripCode}</strong>
                     <span className={`kr-badge kr-badge--${STATUS_BADGE_MAP[t.status] || "neutral"}`}>

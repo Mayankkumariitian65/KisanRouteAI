@@ -49,6 +49,7 @@ const ManageVehicles = lazy(() => import("../pages/admin/ManageVehicles"));
 const ManageFarmers = lazy(() => import("../pages/admin/ManageFarmers"));
 const ManageTransporters = lazy(() => import("../pages/admin/ManageTransporters"));
 const ManageDrivers = lazy(() => import("../pages/admin/ManageDrivers"));
+const AiAssistant = lazy(() => import("../pages/common/AiAssistant"));
 
 function DashboardRedirect() {
   const { user } = useAuth();
@@ -97,6 +98,7 @@ export function AppRoutes() {
               <Route path="/farmer/bookings" element={<MyBookings />} />
               <Route path="/farmer/track" element={<TrackVehicle />} />
               <Route path="/farmer/notifications" element={<Notifications />} />
+              <Route path="/farmer/assistant" element={<AiAssistant />} />
               <Route path="/farmer/profile" element={<Profile />} />
             </Route>
           </Route>
@@ -108,6 +110,7 @@ export function AppRoutes() {
               <Route path="/transporter/requests" element={<TransporterRequests />} />
               <Route path="/transporter/drivers" element={<TransporterDrivers />} />
               <Route path="/transporter/trips" element={<TripHistory />} />
+              <Route path="/transporter/assistant" element={<AiAssistant />} />
             </Route>
           </Route>
 
@@ -116,6 +119,7 @@ export function AppRoutes() {
               <Route path="/driver/dashboard" element={<DriverDashboard />} />
               <Route path="/driver/trips" element={<AssignedTrips />} />
               <Route path="/driver/trips/:id" element={<TripDetails />} />
+              <Route path="/driver/assistant" element={<AiAssistant />} />
             </Route>
           </Route>
 
@@ -123,6 +127,7 @@ export function AppRoutes() {
             <Route element={<DashboardLayout />}>
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/admin/analytics" element={<Analytics />} />
+              <Route path="/admin/assistant" element={<AiAssistant />} />
               <Route path="/admin/mandis" element={<ManageMandis />} />
               <Route path="/admin/slots" element={<ManageSlots />} />
               <Route path="/admin/queue" element={<QueueManagement />} />

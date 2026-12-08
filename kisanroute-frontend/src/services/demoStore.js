@@ -1007,31 +1007,99 @@ export function demoMarkAllNotificationsRead() {
 }
 
 // --- Admin ---
-export function demoGetAdminAnalytics() {
+export function demoGetAdminAnalytics(params = {}) {
   const db = readDb();
+  const range = ["7d", "30d", "1y"].includes(params.range) ? params.range : "30d";
+  const days = range === "1y" ? 365 : range === "30d" ? 30 : 7;
+  const startCutoff = getIsoOffset(-days);
+
   const users = { farmer: 0, transporter: 0, driver: 0, admin: 0 };
   db.users.forEach((u) => {
     users[u.role] = (users[u.role] || 0) + 1;
   });
+
   const bookings = {};
+  const trendMap = {};
+  const mandiMap = {};
   let quantityKg = 0;
   let estimatedFare = 0;
+
   db.bookings.forEach((b) => {
     bookings[b.status] = (bookings[b.status] || 0) + 1;
     if (b.status !== "cancelled") {
       quantityKg += Number(b.quantityKg || 0);
       estimatedFare += Number(b.estimatedFare || 0);
     }
+    if (!b.scheduledDate || b.scheduledDate >= startCutoff) {
+      const periodKey = range === "1y" ? (b.scheduledDate || "").slice(0, 7) : b.scheduledDate;
+      if (periodKey) {
+        trendMap[periodKey] = trendMap[periodKey] || { period: periodKey, bookings: 0, quantityKg: 0 };
+        trendMap[periodKey].bookings += 1;
+        trendMap[periodKey].quantityKg += Number(b.quantityKg || 0);
+      }
+      const mId = b.mandi;
+      if (mId) {
+        const mandiDoc = db.mandis.find((m) => m._id === mId);
+        mandiMap[mId] = mandiMap[mId] || {
+          mandiId: mId,
+          mandiName: mandiDoc?.name || "Mandi",
+          bookings: 0,
+          completed: 0,
+          quantityKg: 0,
+        };
+        mandiMap[mId].bookings += 1;
+        if (b.status === "completed") mandiMap[mId].completed += 1;
+        mandiMap[mId].quantityKg += Number(b.quantityKg || 0);
+      }
+    }
   });
+
+  const vehicleByStatus = {};
+  db.vehicles.forEach((v) => {
+    vehicleByStatus[v.status] = (vehicleByStatus[v.status] || 0) + 1;
+  });
+
+  const transporterMap = {};
+  db.trips.forEach((t) => {
+    const tid = t.transporter;
+    if (!tid) return;
+    const tUser = db.users.find((u) => u._id === tid);
+    transporterMap[tid] = transporterMap[tid] || {
+      transporterId: tid,
+      name: tUser?.name || "Transporter",
+      totalTrips: 0,
+      completedTrips: 0,
+    };
+    transporterMap[tid].totalTrips += 1;
+    if (t.status === "completed") transporterMap[tid].completedTrips += 1;
+  });
+
+  const queueByStatusMap = {};
+  db.queueTokens.forEach((qt) => {
+    if (!queueByStatusMap[qt.status]) {
+      queueByStatusMap[qt.status] = { _id: qt.status, count: 0, totalWait: 0 };
+    }
+    queueByStatusMap[qt.status].count += 1;
+    queueByStatusMap[qt.status].totalWait += Number(qt.estimatedWaitMinutes || 0);
+  });
+
+  const queueByStatus = Object.values(queueByStatusMap).map((item) => ({
+    _id: item._id,
+    count: item.count,
+    avgWaitMinutes: item.count > 0 ? Math.round(item.totalWait / item.count) : 0,
+  }));
+
   return {
+    range,
     users,
     bookings,
     mandis: { active: db.mandis.filter((m) => m.isActive).length },
     vehicles: {
       total: db.vehicles.length,
       available: db.vehicles.filter((v) => v.status === "available").length,
+      byStatus: vehicleByStatus,
     },
-    queue: { todayTokens: db.queueTokens.length },
+    queue: { todayTokens: db.queueTokens.length, byStatus: queueByStatus },
     trips: {
       active: db.trips.filter((t) => !["completed", "cancelled"].includes(t.status)).length,
     },
@@ -1039,6 +1107,13 @@ export function demoGetAdminAnalytics() {
       active: db.bulkGroups.filter((g) => ["forming", "matched"].includes(g.status)).length,
     },
     totals: { quantityKg, estimatedFare },
+    bookingTrends: Object.values(trendMap).sort((a, b) => a.period.localeCompare(b.period)),
+    mandiPerformance: Object.values(mandiMap).sort((a, b) => b.bookings - a.bookings),
+    transporterPerformance: Object.values(transporterMap).sort((a, b) => b.totalTrips - a.totalTrips),
+    recentActivities: db.queueActivities.slice(0, 10).map((qa) => ({
+      ...qa,
+      mandi: db.mandis.find((m) => m._id === qa.mandi) || null,
+    })),
   };
 }
 

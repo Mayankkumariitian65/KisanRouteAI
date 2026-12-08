@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, ShieldCheck, Sprout } from "lucide-react";
+import { SITE_IMAGES } from "../../assets/images";
 import Button from "../../components/common/Button";
 import PageTransition from "../../components/common/PageTransition";
 import { useAuth } from "../../hooks/useAuth";
@@ -70,8 +71,8 @@ export function Login() {
           <div className="kr-auth-split">
             <aside className="kr-auth-aside" aria-label="KisanRoute AI platform highlights">
               <img
-                src="/images/kisanroute-hero-farmer.webp"
-                alt=""
+                src={SITE_IMAGES.grainWarehouseStorage}
+                alt="Modern agricultural grain storage warehouse with stacked jute produce sacks"
                 className="kr-auth-aside-img"
                 aria-hidden="true"
               />

@@ -70,7 +70,7 @@ export function MyBookings() {
           <h1 style={{ fontSize: "1.75rem", marginBottom: "0.25rem" }}>My Bookings</h1>
           <p style={{ margin: 0 }}>Track all transport bookings, slots, and fare estimates.</p>
         </div>
-        <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "center" }}>
           <select
             aria-label="Filter bookings by status"
             className="kr-select"
@@ -98,7 +98,7 @@ export function MyBookings() {
       {error ? <div className="kr-alert kr-alert--error" role="alert">{error}</div> : null}
 
       {loading ? (
-        <Loader rows={4} />
+        <Loader variant="cards" rows={4} />
       ) : bookings.length === 0 ? (
         <div className="kr-empty-state">
           <p>No bookings found for the selected filter.</p>

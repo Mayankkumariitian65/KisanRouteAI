@@ -2,6 +2,7 @@ const Booking = require("../models/Booking");
 const BulkGroup = require("../models/BulkGroup");
 const DeliverySlot = require("../models/DeliverySlot");
 const Mandi = require("../models/Mandi");
+const QueueActivity = require("../models/QueueActivity");
 const QueueToken = require("../models/QueueToken");
 const Trip = require("../models/Trip");
 const User = require("../models/User");
@@ -21,9 +22,18 @@ function ensureDatabaseReady() {
   }
 }
 
-const getAnalytics = asyncHandler(async (_req, res) => {
+function resolveRangeStartDate(range) {
+  const days = range === "1y" ? 365 : range === "30d" ? 30 : 7;
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  return d.toISOString().slice(0, 10);
+}
+
+const getAnalytics = asyncHandler(async (req, res) => {
   ensureDatabaseReady();
   const today = getTodayDateString();
+  const range = ["7d", "30d", "1y"].includes(req.query.range) ? req.query.range : "30d";
+  const rangeStart = resolveRangeStartDate(range);
 
   const [
     usersByRole,
@@ -31,16 +41,23 @@ const getAnalytics = asyncHandler(async (_req, res) => {
     activeMandis,
     totalVehicles,
     availableVehicles,
+    vehicleStatusBreakdown,
     todayQueueTokens,
     activeTrips,
     activeBulkGroups,
     weightSummary,
+    bookingTrends,
+    mandiPerformance,
+    transporterPerformance,
+    queueAnalysis,
+    recentActivities,
   ] = await Promise.all([
     User.aggregate([{ $group: { _id: "$role", count: { $sum: 1 } } }]),
     Booking.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
     Mandi.countDocuments({ isActive: true }),
     Vehicle.countDocuments(),
     Vehicle.countDocuments({ status: "available" }),
+    Vehicle.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
     QueueToken.countDocuments({ queueDate: today }),
     Trip.countDocuments({
       status: { $in: ["assigned", "en_route_pickup", "loaded", "in_transit", "arrived_mandi"] },
@@ -56,6 +73,92 @@ const getAnalytics = asyncHandler(async (_req, res) => {
         },
       },
     ]),
+    Booking.aggregate([
+      { $match: { scheduledDate: { $gte: rangeStart } } },
+      {
+        $group: {
+          _id: range === "1y" ? { $substr: ["$scheduledDate", 0, 7] } : "$scheduledDate",
+          bookings: { $sum: 1 },
+          quantityKg: { $sum: "$quantityKg" },
+        },
+      },
+      { $sort: { _id: 1 } },
+    ]),
+    Booking.aggregate([
+      { $match: { scheduledDate: { $gte: rangeStart } } },
+      {
+        $group: {
+          _id: "$mandi",
+          bookings: { $sum: 1 },
+          completed: { $sum: { $cond: [{ $eq: ["$status", "completed"] }, 1, 0] } },
+          quantityKg: { $sum: "$quantityKg" },
+        },
+      },
+      {
+        $lookup: {
+          from: "mandis",
+          localField: "_id",
+          foreignField: "_id",
+          as: "mandiDoc",
+        },
+      },
+      { $unwind: { path: "$mandiDoc", preserveNullAndEmptyArrays: true } },
+      {
+        $project: {
+          _id: 0,
+          mandiId: "$_id",
+          mandiName: { $ifNull: ["$mandiDoc.name", "Unknown Mandi"] },
+          bookings: 1,
+          completed: 1,
+          quantityKg: 1,
+        },
+      },
+      { $sort: { bookings: -1 } },
+      { $limit: 10 },
+    ]),
+    Trip.aggregate([
+      {
+        $group: {
+          _id: "$transporter",
+          totalTrips: { $sum: 1 },
+          completedTrips: { $sum: { $cond: [{ $eq: ["$status", "completed"] }, 1, 0] } },
+        },
+      },
+      {
+        $lookup: {
+          from: "users",
+          localField: "_id",
+          foreignField: "_id",
+          as: "transporterDoc",
+        },
+      },
+      { $unwind: { path: "$transporterDoc", preserveNullAndEmptyArrays: true } },
+      {
+        $project: {
+          _id: 0,
+          transporterId: "$_id",
+          name: { $ifNull: ["$transporterDoc.name", "Transporter"] },
+          totalTrips: 1,
+          completedTrips: 1,
+        },
+      },
+      { $sort: { totalTrips: -1 } },
+      { $limit: 8 },
+    ]),
+    QueueToken.aggregate([
+      {
+        $group: {
+          _id: "$status",
+          count: { $sum: 1 },
+          avgWaitMinutes: { $avg: "$estimatedWaitMinutes" },
+        },
+      },
+    ]),
+    QueueActivity.find()
+      .populate("mandi", "name code")
+      .populate("queueToken", "tokenNumber status")
+      .sort({ createdAt: -1 })
+      .limit(10),
   ]);
 
   const roleCounts = usersByRole.reduce((acc, item) => {
@@ -68,9 +171,15 @@ const getAnalytics = asyncHandler(async (_req, res) => {
     return acc;
   }, {});
 
+  const vehicleCounts = vehicleStatusBreakdown.reduce((acc, item) => {
+    acc[item._id] = item.count;
+    return acc;
+  }, {});
+
   res.json({
     success: true,
     data: {
+      range,
       users: {
         farmer: roleCounts.farmer || 0,
         transporter: roleCounts.transporter || 0,
@@ -79,14 +188,29 @@ const getAnalytics = asyncHandler(async (_req, res) => {
       },
       bookings: bookingCounts,
       mandis: { active: activeMandis },
-      vehicles: { total: totalVehicles, available: availableVehicles },
-      queue: { todayTokens: todayQueueTokens },
+      vehicles: {
+        total: totalVehicles,
+        available: availableVehicles,
+        byStatus: vehicleCounts,
+      },
+      queue: {
+        todayTokens: todayQueueTokens,
+        byStatus: queueAnalysis,
+      },
       trips: { active: activeTrips },
       bulkGroups: { active: activeBulkGroups },
       totals: {
         quantityKg: weightSummary[0]?.totalQuantityKg || 0,
         estimatedFare: weightSummary[0]?.totalEstimatedFare || 0,
       },
+      bookingTrends: bookingTrends.map((t) => ({
+        period: t._id,
+        bookings: t.bookings,
+        quantityKg: t.quantityKg,
+      })),
+      mandiPerformance,
+      transporterPerformance,
+      recentActivities,
     },
   });
 });

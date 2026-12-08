@@ -8,6 +8,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import ScrollReveal from "../animations/ScrollReveal";
+import LogisticsMap from "../common/LogisticsMap";
 
 const WHY_CHOOSE = [
   "Easier transport coordination without middlemen delays",
@@ -197,6 +198,15 @@ export function SolutionsSection({
                   </div>
                 )}
               </div>
+            </div>
+          ) : null}
+          {mandis.length > 0 ? (
+            <div style={{ marginTop: "1.75rem" }}>
+              <LogisticsMap
+                mandis={mandis}
+                title="Regional Mandi Network Map"
+                height={340}
+              />
             </div>
           ) : null}
         </div>

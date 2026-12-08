@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, CheckCircle2, ListOrdered, ShieldCheck, Truck } from "lucide-react";
+import { ArrowRight, CheckCircle2, ListOrdered, Route, ShieldCheck, Truck } from "lucide-react";
+import { SITE_IMAGES } from "../../assets/images";
 import { useAuth } from "../../hooks/useAuth";
 import { ROLE_HOME_PATHS } from "../../utils/constants";
 import LiveMandiCard from "./LiveMandiCard";
@@ -15,26 +16,21 @@ export function HeroSection({ queueInfo }) {
       ? "/farmer/book-transport"
       : ROLE_HOME_PATHS[user?.role] || "/dashboard";
 
-  const scrollToHowItWorks = (e) => {
-    const target = document.getElementById("how-it-works");
-    if (target) {
-      e.preventDefault();
-      target.scrollIntoView({ behavior: shouldReduceMotion ? "auto" : "smooth" });
-    }
-  };
-
   const easeOut = [0.22, 1, 0.36, 1];
 
   return (
     <section className="kr-hero" aria-labelledby="hero-heading">
       <div className="kr-hero-bg" aria-hidden="true">
         <img
-          src="/images/kisanroute-hero-farmer.webp"
-          alt="Indian farmer in red turban standing beside a green agricultural transport truck loaded with produce in a sunlit field"
+          src={SITE_IMAGES.indianFarmlandHero}
+          alt="Lush sunlit green Indian paddy farmland framed by distant hills"
           className="kr-hero-bg-img"
-          width="1600"
-          height="900"
+          width="1280"
+          height="849"
           fetchPriority="high"
+          onError={(e) => {
+            e.currentTarget.style.display = "none";
+          }}
         />
         <div className="kr-hero-scrim" />
       </div>
@@ -59,7 +55,7 @@ export function HeroSection({ queueInfo }) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.06, ease: easeOut }}
             >
-              From Farm to Mandi. Smarter, Faster, Better.
+              Smarter Farming. Faster Logistics. Better Profits.
             </motion.h1>
 
             <motion.p
@@ -90,13 +86,9 @@ export function HeroSection({ queueInfo }) {
                 whileHover={shouldReduceMotion ? undefined : { y: -2 }}
                 whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
               >
-                <a
-                  href="#how-it-works"
-                  onClick={scrollToHowItWorks}
-                  className="kr-btn kr-btn--outline-light"
-                >
+                <Link to="/how-it-works" className="kr-btn kr-btn--outline-light">
                   Explore How It Works
-                </a>
+                </Link>
               </motion.div>
             </motion.div>
 
@@ -120,7 +112,20 @@ export function HeroSection({ queueInfo }) {
             </div>
           </div>
 
-          <LiveMandiCard queueInfo={queueInfo} />
+          <div className="kr-hero-visual-stack">
+            <motion.div
+              className="kr-glass-pill"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.18, ease: easeOut }}
+            >
+              <Route size={15} color="var(--color-lime)" aria-hidden="true" />
+              <span>
+                AI Route Advisory • {queueInfo?.mandiName || "Regional Mandi"} Dispatch Ready
+              </span>
+            </motion.div>
+            <LiveMandiCard queueInfo={queueInfo} />
+          </div>
         </div>
       </div>
     </section>

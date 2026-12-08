@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   Bell,
   CalendarClock,
@@ -9,9 +10,48 @@ import {
   ShieldCheck,
   Truck,
   Users,
+  Warehouse,
 } from "lucide-react";
+import { SITE_IMAGES } from "../../assets/images";
 import PageTransition from "../../components/common/PageTransition";
 import FeatureCard from "../../components/cards/FeatureCard";
+import SolutionsSection from "../../components/home/SolutionsSection";
+import api, { probeBackendHealth } from "../../services/api";
+import {
+  demoGetAdminAnalytics,
+  demoGetMandiQueue,
+  demoListMandis,
+} from "../../services/demoStore";
+
+const AGRITECH_HIGHLIGHTS = [
+  {
+    icon: Cpu,
+    title: "Smart Farming & Precision Visibility",
+    description:
+      "Connect harvest readiness and drone-monitored field yields directly with downstream mandi transport scheduling.",
+    badge: "AgriTech",
+    image: SITE_IMAGES.smartFarmingDrone,
+    imageAlt: "Agricultural drone flying above green rice paddy fields for crop monitoring",
+  },
+  {
+    icon: Warehouse,
+    title: "Storage & Warehouse Dispatch",
+    description:
+      "Coordinate sack-packed produce storage and warehouse dispatch windows ahead of peak mandi arrivals.",
+    badge: "Storage",
+    image: SITE_IMAGES.grainWarehouseStorage,
+    imageAlt: "Organized agricultural grain warehouse with neatly stacked jute produce sacks",
+  },
+  {
+    icon: ShieldCheck,
+    title: "AI Logistics Intelligence",
+    description:
+      "Use real booking, distance, and mandi gate queue counts to surface practical slot and ETA recommendations.",
+    badge: "Smart Tech",
+    image: SITE_IMAGES.modernAgritechField,
+    imageAlt: "Modern agricultural technology visualization in an open farmland setting",
+  },
+];
 
 const FEATURES = [
   {
@@ -77,6 +117,84 @@ function CalendarCheckOrClock() {
 }
 
 export function Features() {
+  const { hash } = useLocation();
+  const [solutionsState, setSolutionsState] = useState(() => {
+    const localMandis = demoListMandis().data || [];
+    const localAnalytics = demoGetAdminAnalytics();
+    const firstMandi = localMandis[0];
+    const localQueue = firstMandi ? demoGetMandiQueue(firstMandi._id) : null;
+
+    return {
+      isLiveBackend: false,
+      mandis: localMandis,
+      insights: {
+        availableVehicles: localAnalytics.vehicles.available,
+        totalVehicles: localAnalytics.vehicles.total,
+        waitingQueueCount: localQueue?.summary?.waitingCount ?? 0,
+        bookingCounts: localAnalytics.bookings,
+      },
+    };
+  });
+
+  useEffect(() => {
+    if (!hash) return;
+    const id = hash.replace(/^#/, "");
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [hash]);
+
+  useEffect(() => {
+    let active = true;
+
+    async function syncMandiInsights() {
+      const health = await probeBackendHealth();
+      if (!active || !health.reachable || health.database !== "connected") return;
+
+      try {
+        const [mandisRes, vehiclesRes] = await Promise.all([
+          api.get("/mandis", { params: { limit: 10 } }),
+          api.get("/vehicles", { params: { limit: 50 } }),
+        ]);
+        if (!active) return;
+
+        const liveMandis = mandisRes?.data?.data || [];
+        const liveVehicles = vehiclesRes?.data?.data || [];
+        const availableVehicles = liveVehicles.filter((v) => v.status === "available").length;
+        let waitingQueueCount = 0;
+
+        if (liveMandis[0]) {
+          try {
+            const qRes = await api.get(`/queue/mandi/${liveMandis[0]._id}`);
+            waitingQueueCount = qRes?.data?.data?.summary?.waitingCount ?? 0;
+          } catch {
+            // Keep default waiting count
+          }
+        }
+
+        if (!active) return;
+        setSolutionsState((prev) => ({
+          isLiveBackend: true,
+          mandis: liveMandis.length > 0 ? liveMandis : prev.mandis,
+          insights: {
+            availableVehicles,
+            totalVehicles: liveVehicles.length,
+            waitingQueueCount,
+            bookingCounts: {},
+          },
+        }));
+      } catch {
+        // Retain local records on error
+      }
+    }
+
+    syncMandiInsights();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <PageTransition>
       <Helmet>
@@ -120,6 +238,16 @@ export function Features() {
             ))}
           </div>
 
+          <div style={{ marginBottom: "2.5rem" }}>
+            <span className="kr-section-eyebrow">Technology &amp; Infrastructure</span>
+            <h2 style={{ marginBottom: "1rem" }}>From Smart Fields to Storage &amp; Dispatch</h2>
+            <div className="kr-grid-3">
+              {AGRITECH_HIGHLIGHTS.map((item) => (
+                <FeatureCard key={item.title} {...item} />
+              ))}
+            </div>
+          </div>
+
           <div className="kr-card section-tint" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "1rem" }}>
             <div>
               <h3 style={{ marginBottom: "0.25rem" }}>Ready to schedule your next mandi dispatch?</h3>
@@ -131,6 +259,12 @@ export function Features() {
           </div>
         </div>
       </section>
+
+      <SolutionsSection
+        mandis={solutionsState.mandis}
+        insights={solutionsState.insights}
+        isLiveBackend={solutionsState.isLiveBackend}
+      />
     </PageTransition>
   );
 }

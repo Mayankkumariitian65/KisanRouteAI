@@ -137,7 +137,24 @@ p {
 .kr-card--interactive:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-md);
-  border-color: var(--color-border-strong);
+  border-color: var(--color-primary);
+}
+
+.kr-card-media {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-tint);
+}
+
+.kr-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 360ms var(--ease-out);
+}
+
+.kr-card--interactive:hover .kr-card-media img {
+  transform: scale(1.04);
 }
 
 .kr-card--dark {
@@ -203,27 +220,28 @@ p {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.68rem 1.35rem;
-  border-radius: var(--radius-full);
+  min-height: 42px;
+  padding: 0.65rem 1.3rem;
+  border-radius: var(--radius-md);
   font-family: inherit;
-  font-size: 0.94rem;
+  font-size: 0.93rem;
   font-weight: 600;
   border: 1px solid transparent;
   cursor: pointer;
   text-decoration: none;
   transition: background-color var(--duration-fast) ease,
-    transform var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-out),
     border-color var(--duration-fast) ease,
     box-shadow var(--duration-fast) ease;
 }
 
-.kr-btn:hover {
+.kr-btn:hover:not(:disabled) {
   text-decoration: none;
+  transform: translateY(-1px);
 }
 
 .kr-btn:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: translateY(0) scale(0.98);
 }
 
 .kr-btn:disabled {
@@ -445,6 +463,14 @@ p {
   border-bottom: none;
 }
 
+.kr-table tbody tr {
+  transition: background-color var(--duration-fast) ease;
+}
+
+.kr-table tbody tr:hover td {
+  background-color: var(--color-tint);
+}
+
 /* Skeleton Loader */
 .kr-skeleton {
   background: linear-gradient(90deg, #e7efe9 25%, #f3f8f4 50%, #e7efe9 75%);
@@ -464,10 +490,45 @@ p {
 
 .kr-empty-state {
   text-align: center;
-  padding: 3rem 1.5rem;
+  padding: 2.75rem 1.5rem;
   background: var(--color-surface-alt);
   border: 1px dashed var(--color-border-strong);
   border-radius: var(--radius-lg);
+  display: grid;
+  justify-items: center;
+  gap: 0.65rem;
+}
+
+.kr-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding: 0.85rem 1rem;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+}
+
+.kr-search-field {
+  position: relative;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.kr-search-icon {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+.kr-search-input {
+  padding-left: 2.35rem;
 }
 
 .sr-only {
@@ -511,13 +572,13 @@ p {
   pointer-events: auto;
   max-width: var(--container-max);
   margin: 0 auto;
-  min-height: 66px;
-  padding: 0.5rem 0.85rem 0.5rem 1.25rem;
-  border-radius: var(--radius-full);
-  background: rgba(11, 31, 22, 0.9);
+  min-height: 64px;
+  padding: 0.45rem 0.85rem 0.45rem 1.2rem;
+  border-radius: var(--radius-lg);
+  background: rgba(11, 31, 22, 0.92);
   backdrop-filter: blur(14px);
   border: 1px solid rgba(198, 243, 106, 0.16);
-  box-shadow: 0 10px 30px rgba(11, 31, 22, 0.22);
+  box-shadow: 0 10px 28px rgba(11, 31, 22, 0.2);
   transition: background-color var(--duration-normal) ease,
     box-shadow var(--duration-normal) ease;
 }
@@ -654,8 +715,9 @@ p {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 72% 24%;
+  object-position: center 42%;
   display: block;
+  transition: transform 8s var(--ease-out);
 }
 
 .kr-hero-scrim {
@@ -747,6 +809,29 @@ p {
 }
 
 /* Floating Glassmorphism Live Mandi Card */
+.kr-hero-visual-stack {
+  justify-self: end;
+  display: grid;
+  gap: 0.85rem;
+  justify-items: end;
+  width: min(370px, 100%);
+}
+
+.kr-glass-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.9rem;
+  background: rgba(11, 31, 22, 0.78);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(198, 243, 106, 0.34);
+  border-radius: var(--radius-full);
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 0.8rem;
+  font-weight: 600;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
 .kr-glass-card {
   justify-self: end;
   width: min(360px, 100%);
@@ -867,8 +952,8 @@ p {
 
 .kr-timeline {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 1.1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
   position: relative;
   z-index: 1;
 }

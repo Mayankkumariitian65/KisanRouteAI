@@ -55,7 +55,7 @@ export function Navbar() {
                 </NavLink>
               </li>
               <li>
-                <Link to="/#solutions" className="kr-nav-link">
+                <Link to="/features#solutions" className="kr-nav-link">
                   Solutions
                 </Link>
               </li>
@@ -121,7 +121,7 @@ export function Navbar() {
           <NavLink to="/how-it-works" onClick={() => setDrawerOpen(false)}>
             How It Works
           </NavLink>
-          <Link to="/#solutions" onClick={() => setDrawerOpen(false)}>
+          <Link to="/features#solutions" onClick={() => setDrawerOpen(false)}>
             Solutions
           </Link>
           <NavLink to="/about" onClick={() => setDrawerOpen(false)}>

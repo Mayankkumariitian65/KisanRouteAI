@@ -776,4 +776,150 @@ describe("KisanRoute Backend Configuration & Models", () => {
       ],
     );
   });
+
+  it("computes grounded Smart ETA breakdown, congestion wait, and missing telemetry flags", () => {
+    const {
+      estimateQueueGateWait,
+      computeTripEtaBreakdown,
+    } = require("../services/etaService");
+
+    const gateStats = estimateQueueGateWait({
+      waitingCount: 12,
+      avgUnloadingMinutes: 20,
+      gateCount: 2,
+      tokenPosition: 4,
+    });
+    assert.equal(gateStats.estimatedWaitMinutes, 30);
+    assert.equal(gateStats.congestionLevel, "high");
+
+    const emptyEta = computeTripEtaBreakdown({});
+    assert.equal(emptyEta.hasActiveRecord, false);
+    assert.equal(emptyEta.dataConfidence, "unavailable");
+
+    const bookingOnlyEta = computeTripEtaBreakdown({
+      booking: {
+        bookingCode: "KR-TEST-01",
+        status: "pending",
+        cropType: "Potato",
+        quantityKg: 800,
+        distanceKm: 24,
+        vehicle: null,
+        slot: null,
+      },
+      queueMetrics: gateStats,
+    });
+    assert.equal(bookingOnlyEta.hasActiveRecord, true);
+    assert.equal(bookingOnlyEta.isApproximate, true);
+    assert.ok(bookingOnlyEta.missingFields.includes("assigned_trip"));
+    assert.ok(bookingOnlyEta.missingFields.includes("assigned_vehicle"));
+    assert.ok(bookingOnlyEta.totalEstimatedMinutes > bookingOnlyEta.queueWaitMinutes);
+
+    const overdueTripEta = computeTripEtaBreakdown({
+      trip: {
+        tripCode: "TRP-TEST-9",
+        status: "in_transit",
+        originAddress: "Bihta, Patna",
+        destinationAddress: "Musallahpur Hat Mandi, Patna",
+        distanceKm: 30,
+        estimatedMinutes: 55,
+        etaTimestamp: new Date(Date.now() - 25 * 60 * 1000),
+        startedAt: new Date(Date.now() - 65 * 60 * 1000),
+        checkpoints: [{ label: "DELAY (+15m)", note: "Heavy market traffic" }],
+        currentCoordinates: {},
+        vehicle: { vehicleType: "mini_truck" },
+      },
+      mandi: { name: "Musallahpur Hat Mandi" },
+      queueMetrics: gateStats,
+    });
+    assert.ok(overdueTripEta.missingFields.includes("live_gps_coordinates"));
+    assert.ok(overdueTripEta.delayReasons.some((d) => d.includes("past its initial scheduled ETA")));
+    assert.ok(overdueTripEta.delayReasons.some((d) => d.includes("Heavy market traffic")));
+  });
+
+  it("enforces auth, role scoping, and safe Gemini key fallback on /api/ai routes", async (t) => {
+    const app = require("../app");
+    const generateToken = require("../utils/generateToken");
+    const { env } = require("../config/env");
+    const { getAiStatusSnapshot } = require("../services/aiService");
+    const { buildRoleOperationalContext } = require("../services/etaService");
+
+    const status = getAiStatusSnapshot({ role: "transporter" });
+    assert.equal(status.role, "transporter");
+    assert.equal(Array.isArray(status.suggestedQuestions), true);
+    assert.equal(status.suggestedQuestions.length > 0, true);
+    assert.equal("geminiApiKey" in status, false);
+
+    // Ownership check blocks farmer from reading another farmer's booking context
+    const ownerId = new mongoose.Types.ObjectId();
+    const otherFarmerId = new mongoose.Types.ObjectId();
+    t.mock.method(Booking, "findById", () => ({
+      populate: () => ({
+        populate: () => ({
+          populate: async () => ({
+            _id: new mongoose.Types.ObjectId(),
+            farmer: ownerId,
+            vehicle: null,
+          }),
+        }),
+      }),
+    }));
+    await assert.rejects(
+      buildRoleOperationalContext({
+        user: { _id: otherFarmerId, role: "farmer" },
+        bookingId: new mongoose.Types.ObjectId().toString(),
+      }),
+      (err) => err.statusCode === 403,
+    );
+
+    const prevKey = env.jwtSecret;
+    env.jwtSecret = "test-ai-secret-key";
+    const farmerId = new mongoose.Types.ObjectId();
+    const farmerToken = generateToken({ _id: farmerId, role: "farmer" });
+    t.mock.method(User, "findById", async () => ({
+      _id: farmerId,
+      role: "farmer",
+      isActive: true,
+    }));
+
+    const server = app.listen(0);
+    await new Promise((resolve) => server.once("listening", resolve));
+    t.after(async () => {
+      env.jwtSecret = prevKey;
+      await new Promise((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
+    });
+    const baseUrl = `http://127.0.0.1:${server.address().port}`;
+
+    const unauth = await fetch(`${baseUrl}/api/ai/status`);
+    assert.equal(unauth.status, 401);
+
+    const authStatus = await fetch(`${baseUrl}/api/ai/status`, {
+      headers: { Authorization: `Bearer ${farmerToken}` },
+    });
+    assert.equal(authStatus.status, 200);
+    const statusJson = await authStatus.json();
+    assert.equal(statusJson.data.role, "farmer");
+
+    const badChat = await fetch(`${baseUrl}/api/ai/chat`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        Authorization: `Bearer ${farmerToken}`,
+      },
+      body: JSON.stringify({ message: "   " }),
+    });
+    assert.equal(badChat.status, 400);
+
+    const forbiddenDelay = await fetch(
+      `${baseUrl}/api/ai/trips/${new mongoose.Types.ObjectId().toString()}/report-delay`,
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          Authorization: `Bearer ${farmerToken}`,
+        },
+        body: JSON.stringify({ reason: "Road blocked", delayMinutes: 25 }),
+      },
+    );
+    assert.equal(forbiddenDelay.status, 403);
+  });
 });
