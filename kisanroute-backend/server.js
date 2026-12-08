@@ -21,10 +21,21 @@ async function startServer() {
       );
     }
 
+    const socketOrigins = Array.from(
+      new Set(
+        [
+          env.clientUrl,
+          ...(env.nodeEnv !== "production"
+            ? ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5174"]
+            : []),
+        ].filter(Boolean),
+      ),
+    );
+
     server = createServer(app);
     io = new Server(server, {
       cors: {
-        origin: env.clientUrl,
+        origin: socketOrigins,
         credentials: true,
       },
     });

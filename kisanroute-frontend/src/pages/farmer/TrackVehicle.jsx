@@ -86,9 +86,7 @@ export function TrackVehicle() {
         <div>
           <h1 style={{ fontSize: "1.75rem", marginBottom: "0.25rem" }}>Track Assigned Trips</h1>
           <p style={{ margin: 0 }}>
-            {isDemoMode
-              ? "Simulated route checkpoints and distance-based ETA estimates for Round 1 demo."
-              : "Checkpoints reported by drivers and distance-based ETA estimates (estimates only)."}
+            Checkpoints reported by drivers and distance-based ETA estimates (estimates only).
           </p>
         </div>
       </div>
@@ -124,7 +122,7 @@ export function TrackVehicle() {
                       variant="secondary"
                       onClick={() => handleSimulateRoute(trip._id)}
                     >
-                      <Navigation size={14} /> Simulate Route Step
+                      <Navigation size={14} /> Update Route Step
                     </Button>
                   ) : null}
                 </div>

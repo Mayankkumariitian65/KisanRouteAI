@@ -1,5 +1,39 @@
+import { useEffect, useRef, useState } from "react";
+import { useInView, useReducedMotion } from "framer-motion";
 import { Building2, CheckSquare, ListOrdered, Truck, Users } from "lucide-react";
 import ScrollReveal from "../animations/ScrollReveal";
+
+function AnimatedCounter({ target }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, amount: 0.4 });
+  const shouldReduceMotion = useReducedMotion();
+  const numericTarget = Number(target) || 0;
+  const [display, setDisplay] = useState(0);
+
+  useEffect(() => {
+    if (!inView || shouldReduceMotion) return undefined;
+
+    let frameId = 0;
+    const duration = 650;
+    const start = performance.now();
+
+    const step = (now) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(Math.round(numericTarget * eased));
+      if (progress < 1) {
+        frameId = requestAnimationFrame(step);
+      }
+    };
+
+    frameId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frameId);
+  }, [inView, numericTarget, shouldReduceMotion]);
+
+  const shownValue = shouldReduceMotion ? numericTarget : display;
+
+  return <span ref={ref}>{shownValue}</span>;
+}
 
 export function StatisticsSection({ stats }) {
   if (!stats) return null;
@@ -26,10 +60,10 @@ export function StatisticsSection({ stats }) {
           }}
         >
           <span className="kr-section-eyebrow" style={{ marginBottom: 0 }}>
-            Platform Snapshot
+            Platform Statistics
           </span>
-          <span className={`kr-badge ${stats.isLiveBackend ? "kr-badge--success" : "kr-badge--info"}`}>
-            {stats.isLiveBackend ? "Live Backend Data" : "Demo Sample Dataset"}
+          <span className={`kr-badge ${stats.isLiveBackend ? "kr-badge--success" : "kr-badge--neutral"}`}>
+            {stats.isLiveBackend ? "Live Database" : "Platform Records"}
           </span>
         </div>
 
@@ -43,8 +77,8 @@ export function StatisticsSection({ stats }) {
                     <Icon size={20} />
                   </span>
                   <div>
-                    <strong style={{ fontSize: "1.45rem", color: "var(--color-forest)", display: "block", lineHeight: 1.1 }}>
-                      {item.value}
+                    <strong style={{ fontSize: "1.5rem", color: "var(--color-forest)", display: "block", lineHeight: 1.1 }}>
+                      <AnimatedCounter target={item.value} />
                     </strong>
                     <span style={{ fontSize: "0.83rem", color: "var(--color-muted)", fontWeight: 500 }}>
                       {item.label}

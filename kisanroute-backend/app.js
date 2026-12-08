@@ -21,10 +21,26 @@ const vehicleRoutes = require("./routes/vehicleRoutes");
 
 const app = express();
 
+const allowedOrigins = Array.from(
+  new Set(
+    [
+      env.clientUrl,
+      ...(env.nodeEnv !== "production"
+        ? ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5174"]
+        : []),
+    ].filter(Boolean),
+  ),
+);
+
 app.use(helmet());
 app.use(
   cors({
-    origin: env.clientUrl,
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
     credentials: true,
   }),
 );

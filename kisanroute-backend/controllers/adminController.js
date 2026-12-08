@@ -6,12 +6,23 @@ const QueueToken = require("../models/QueueToken");
 const Trip = require("../models/Trip");
 const User = require("../models/User");
 const Vehicle = require("../models/Vehicle");
+const { getDbStatus } = require("../config/db");
 const ApiError = require("../utils/ApiError");
 const asyncHandler = require("../utils/asyncHandler");
 const escapeRegex = require("../utils/escapeRegex");
 const { getTodayDateString } = require("../services/queueService");
 
+function ensureDatabaseReady() {
+  if (getDbStatus() !== "connected") {
+    throw new ApiError(
+      503,
+      "Database is not connected (standby mode). Configure MONGO_URI to query live records.",
+    );
+  }
+}
+
 const getAnalytics = asyncHandler(async (_req, res) => {
+  ensureDatabaseReady();
   const today = getTodayDateString();
 
   const [
@@ -139,6 +150,7 @@ const updateUserStatus = asyncHandler(async (req, res) => {
 
 // Mandi management & public listing
 const listMandis = asyncHandler(async (req, res) => {
+  ensureDatabaseReady();
   const { district, search, includeInactive, page = 1, limit = 30 } = req.query;
   const filter = {};
   if (includeInactive !== "true") {

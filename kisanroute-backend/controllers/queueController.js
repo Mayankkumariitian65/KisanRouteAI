@@ -1,9 +1,14 @@
 const QueueActivity = require("../models/QueueActivity");
 const QueueToken = require("../models/QueueToken");
+const { getDbStatus } = require("../config/db");
+const ApiError = require("../utils/ApiError");
 const asyncHandler = require("../utils/asyncHandler");
 const queueService = require("../services/queueService");
 
 const getMandiQueue = asyncHandler(async (req, res) => {
+  if (getDbStatus() !== "connected") {
+    throw new ApiError(503, "Database is not connected (standby mode).");
+  }
   const board = await queueService.getMandiQueueBoard(
     req.params.mandiId,
     req.query.date || queueService.getTodayDateString(),

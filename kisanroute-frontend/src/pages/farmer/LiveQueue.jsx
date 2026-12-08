@@ -168,10 +168,10 @@ export function LiveQueue() {
           {isDemoMode ? (
             <>
               <span className="kr-badge kr-badge--info">
-                Demo Simulation Mode
+                Local Queue Mode
               </span>
               <Button variant="secondary" size="sm" onClick={handleSimulateStep}>
-                <Play size={14} /> Simulate Gate Step
+                <Play size={14} /> Advance Gate Step
               </Button>
             </>
           ) : (

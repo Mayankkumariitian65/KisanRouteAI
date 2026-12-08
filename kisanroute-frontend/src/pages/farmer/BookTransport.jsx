@@ -173,7 +173,7 @@ export function BookTransport() {
             Transport Recommendation (
             {advice.isAiGenerated
               ? "Gemini AI"
-              : "Rule-Based Logistics Heuristic — Demo / Offline Mode"}
+              : "Rule-Based Logistics Recommendation"}
             )
           </strong>
           <span>Recommended Slot: {advice.recommendedSlot}</span>

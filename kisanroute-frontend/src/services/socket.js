@@ -1,15 +1,16 @@
 import { io } from "socket.io-client";
-import { getStoredToken, SOCKET_BASE_URL } from "./api";
+import { getStoredToken, probeBackendHealth, SOCKET_BASE_URL } from "./api";
+import { isDemoModeActive } from "./demoStore";
 
 let socketInstance = null;
 
 export function getSocket() {
   if (!socketInstance) {
-    socketInstance = io(SOCKET_BASE_URL, {
+    socketInstance = io(SOCKET_BASE_URL || undefined, {
       autoConnect: false,
-      transports: ["websocket", "polling"],
-      reconnectionAttempts: 6,
-      reconnectionDelay: 1500,
+      transports: ["polling", "websocket"],
+      reconnectionAttempts: 4,
+      reconnectionDelay: 2000,
     });
   }
   return socketInstance;
@@ -17,11 +18,19 @@ export function getSocket() {
 
 export function connectSocket() {
   const socket = getSocket();
-  const token = getStoredToken();
-  socket.auth = token ? { token } : {};
-  if (!socket.connected) {
-    socket.connect();
+  if (isDemoModeActive()) {
+    return socket;
   }
+
+  probeBackendHealth().then((health) => {
+    if (!health.reachable) return;
+    const token = getStoredToken();
+    socket.auth = token ? { token } : {};
+    if (!socket.connected) {
+      socket.connect();
+    }
+  });
+
   return socket;
 }
 

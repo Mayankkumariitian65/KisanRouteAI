@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import ScrollReveal from "../../components/animations/ScrollReveal";
 import FAQSection from "../../components/home/FAQSection";
 import FeaturesSection from "../../components/home/FeaturesSection";
 import HeroSection from "../../components/home/HeroSection";
 import HowItWorksSection from "../../components/home/HowItWorksSection";
 import SolutionsSection from "../../components/home/SolutionsSection";
 import StatisticsSection from "../../components/home/StatisticsSection";
-import api from "../../services/api";
+import api, { probeBackendHealth } from "../../services/api";
 import {
   demoGetAdminAnalytics,
   demoGetMandiQueue,
@@ -27,29 +29,35 @@ const HOME_SCHEMA = {
 export function Home() {
   const { hash } = useLocation();
   const [homeState, setHomeState] = useState(() => {
-    const sampleMandis = demoListMandis().data || [];
-    const sampleAnalytics = demoGetAdminAnalytics();
-    const firstMandi = sampleMandis[0];
-    const sampleQueue = firstMandi ? demoGetMandiQueue(firstMandi._id) : null;
-    const activeToken = sampleQueue?.tokens?.[0];
+    const localMandis = demoListMandis().data || [];
+    const localAnalytics = demoGetAdminAnalytics();
+    const firstMandi = localMandis[0];
+    const localQueue = firstMandi ? demoGetMandiQueue(firstMandi._id) : null;
+    const activeToken = localQueue?.tokens?.[0];
 
     return {
       isLiveBackend: false,
-      mandis: sampleMandis,
+      mandis: localMandis,
+      insights: {
+        availableVehicles: localAnalytics.vehicles.available,
+        totalVehicles: localAnalytics.vehicles.total,
+        waitingQueueCount: localQueue?.summary?.waitingCount ?? 0,
+        bookingCounts: localAnalytics.bookings,
+      },
       stats: {
         isLiveBackend: false,
-        mandisCount: sampleAnalytics.mandis.active,
-        farmersCount: sampleAnalytics.users.farmer,
-        vehiclesCount: sampleAnalytics.vehicles.total,
-        bookingsCount: Object.values(sampleAnalytics.bookings).reduce((a, b) => a + b, 0),
-        queueTokensCount: sampleAnalytics.queue.todayTokens,
+        mandisCount: localAnalytics.mandis.active,
+        farmersCount: localAnalytics.users.farmer,
+        vehiclesCount: localAnalytics.vehicles.total,
+        bookingsCount: Object.values(localAnalytics.bookings).reduce((a, b) => a + b, 0),
+        queueTokensCount: localAnalytics.queue.todayTokens,
       },
       queueInfo: {
         isLiveBackend: false,
         mandiName: firstMandi?.name || "Musallahpur Hat Mandi",
         tokenNumber: activeToken?.tokenNumber ? activeToken.tokenNumber.slice(-4) : "A025",
-        waitMinutes: sampleQueue?.summary?.estimatedNextWaitMinutes || 42,
-        farmersAhead: String(sampleQueue?.summary?.waitingCount ?? 7).padStart(2, "0"),
+        waitMinutes: localQueue?.summary?.estimatedNextWaitMinutes || 42,
+        farmersAhead: String(localQueue?.summary?.waitingCount ?? 7).padStart(2, "0"),
       },
     };
   });
@@ -65,54 +73,77 @@ export function Home() {
 
   useEffect(() => {
     let active = true;
-    // Probe public backend endpoints only; never invent live stats if DB is standby/offline.
-    Promise.all([api.get("/health"), api.get("/mandis", { params: { limit: 10 } })])
-      .then(async ([healthRes, mandisRes]) => {
+
+    async function syncFromBackendIfReady() {
+      const health = await probeBackendHealth();
+      if (!active || !health.reachable || health.database !== "connected") {
+        return;
+      }
+
+      try {
+        const [mandisRes, vehiclesRes] = await Promise.all([
+          api.get("/mandis", { params: { limit: 10 } }),
+          api.get("/vehicles", { params: { limit: 50 } }),
+        ]);
         if (!active) return;
-        const dbConnected = healthRes?.data?.database === "connected";
+
         const liveMandis = mandisRes?.data?.data || [];
-        if (!dbConnected || liveMandis.length === 0) return;
+        const liveVehicles = vehiclesRes?.data?.data || [];
+        const availableVehicles = liveVehicles.filter((v) => v.status === "available").length;
 
         let queueInfo = {
           isLiveBackend: true,
-          mandiName: liveMandis[0].name,
+          mandiName: liveMandis[0]?.name || "Mandi Queue",
           tokenNumber: "OPEN",
           waitMinutes: 0,
           farmersAhead: "00",
         };
+        let waitingQueueCount = 0;
 
-        try {
-          const qRes = await api.get(`/queue/mandi/${liveMandis[0]._id}`);
-          const board = qRes?.data?.data;
-          const firstTok = board?.tokens?.[0];
-          queueInfo = {
-            isLiveBackend: true,
-            mandiName: liveMandis[0].name,
-            tokenNumber: firstTok?.tokenNumber || "OPEN",
-            waitMinutes: board?.summary?.estimatedNextWaitMinutes ?? 0,
-            farmersAhead: String(board?.summary?.waitingCount ?? 0).padStart(2, "0"),
-          };
-        } catch {
-          // Keep public mandi summary if queue query fails
+        if (liveMandis[0]) {
+          try {
+            const qRes = await api.get(`/queue/mandi/${liveMandis[0]._id}`);
+            const board = qRes?.data?.data;
+            const firstTok = board?.tokens?.[0];
+            waitingQueueCount = board?.summary?.waitingCount ?? 0;
+            queueInfo = {
+              isLiveBackend: true,
+              mandiName: liveMandis[0].name,
+              tokenNumber: firstTok?.tokenNumber || "OPEN",
+              waitMinutes: board?.summary?.estimatedNextWaitMinutes ?? 0,
+              farmersAhead: String(waitingQueueCount).padStart(2, "0"),
+            };
+          } catch {
+            // Keep basic mandi info if queue board request fails
+          }
         }
 
         if (!active) return;
         setHomeState((prev) => ({
           ...prev,
           isLiveBackend: true,
-          mandis: liveMandis,
+          mandis: liveMandis.length > 0 ? liveMandis : prev.mandis,
           queueInfo,
+          insights: {
+            availableVehicles,
+            totalVehicles: liveVehicles.length,
+            waitingQueueCount,
+            bookingCounts: {},
+          },
           stats: {
             ...prev.stats,
             isLiveBackend: true,
             mandisCount: liveMandis.length,
+            vehiclesCount: liveVehicles.length,
+            queueTokensCount: waitingQueueCount,
           },
         }));
-      })
-      .catch(() => {
-        // Keep clearly labeled demo dataset when backend is offline or standby
-      });
+      } catch {
+        // Keep local records cleanly if backend endpoints are unavailable
+      }
+    }
 
+    syncFromBackendIfReady();
     return () => {
       active = false;
     };
@@ -144,9 +175,39 @@ export function Home() {
       <HowItWorksSection />
       <SolutionsSection
         mandis={homeState.mandis}
+        insights={homeState.insights}
         isLiveBackend={homeState.isLiveBackend}
       />
       <FAQSection />
+
+      {/* Section F: Final CTA */}
+      <section className="section section-tint" aria-labelledby="final-cta-heading">
+        <div className="container">
+          <ScrollReveal>
+            <div className="kr-final-cta">
+              <div style={{ maxWidth: "600px" }}>
+                <span className="kr-badge kr-badge--lime" style={{ marginBottom: "0.85rem" }}>
+                  Get Started Today
+                </span>
+                <h2 id="final-cta-heading" style={{ marginBottom: "0.6rem" }}>
+                  Ready to Streamline Your Next Farm-to-Mandi Dispatch?
+                </h2>
+                <p style={{ marginBottom: 0 }}>
+                  Register as a Farmer, Transporter, or Driver to coordinate bookings, delivery slots, and gate queue tokens.
+                </p>
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.85rem" }}>
+                <Link to="/booking" className="kr-btn kr-btn--lime">
+                  Book Transport Now <ArrowRight size={17} aria-hidden="true" />
+                </Link>
+                <Link to="/register" className="kr-btn kr-btn--outline-light">
+                  Create Account
+                </Link>
+              </div>
+            </div>
+          </ScrollReveal>
+        </div>
+      </section>
     </>
   );
 }

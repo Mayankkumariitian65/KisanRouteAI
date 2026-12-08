@@ -3,7 +3,7 @@ import {
   ArrowRight,
   CalendarCheck2,
   ListOrdered,
-  MapPin,
+  Radio,
   ShieldCheck,
   Truck,
   Users,
@@ -21,14 +21,6 @@ const CORE_FEATURES = [
     to: "/booking",
   },
   {
-    icon: Users,
-    title: "Bulk Transport Matching",
-    description:
-      "Pool produce with nearby farmers traveling along similar routes to share truck capacity and reduce per-kilogram freight cost.",
-    badge: "Shared Load",
-    to: "/bulk-booking",
-  },
-  {
     icon: ListOrdered,
     title: "Live Mandi Queue",
     description:
@@ -37,12 +29,12 @@ const CORE_FEATURES = [
     to: "/queue",
   },
   {
-    icon: MapPin,
-    title: "Vehicle Tracking",
+    icon: ShieldCheck,
+    title: "Verified Transporters",
     description:
-      "Follow trip milestones, driver checkpoints, and coordinates reported through the driver console with honest ETA estimates.",
-    badge: "Trips",
-    to: "/farmer/track",
+      "Connect with verified local fleet operators, tractor trolleys, pickups, and trucks with transparent capacity and per-km rates.",
+    badge: "Verified Fleet",
+    to: "/vehicles",
   },
   {
     icon: CalendarCheck2,
@@ -53,12 +45,20 @@ const CORE_FEATURES = [
     to: "/slots",
   },
   {
-    icon: ShieldCheck,
-    title: "Secure & Transparent Platform",
+    icon: Radio,
+    title: "Real-Time Logistics Coordination",
     description:
-      "Role-based JWT authorization, verified transporters and vehicles, and real-time booking status updates across every step.",
-    badge: "Verified",
-    to: "/features",
+      "Synchronize farmers, drivers, and mandi operators through trip checkpoints, notifications, and live Socket.IO queue events.",
+    badge: "Coordinated",
+    to: "/farmer/track",
+  },
+  {
+    icon: Users,
+    title: "Bulk Transport Matching",
+    description:
+      "Pool produce with nearby farmers traveling along similar routes to share vehicle capacity and reduce per-kilogram freight cost.",
+    badge: "Shared Load",
+    to: "/bulk-booking",
   },
 ];
 
@@ -69,11 +69,11 @@ export function FeaturesSection() {
         <ScrollReveal>
           <div className="kr-section-head">
             <div>
-              <span className="kr-section-eyebrow">Core Capabilities</span>
+              <span className="kr-section-eyebrow">Smart Features</span>
               <h2 id="features-heading" style={{ marginBottom: "0.4rem" }}>
-                Built for Real Farm-to-Mandi Logistics
+                Built for End-to-End Mandi Logistics
               </h2>
-              <p style={{ marginBottom: 0, maxWidth: "600px" }}>
+              <p style={{ marginBottom: 0, maxWidth: "620px" }}>
                 Every workflow connects farmers, fleet transporters, drivers, and mandi gates in a single coordinated system.
               </p>
             </div>

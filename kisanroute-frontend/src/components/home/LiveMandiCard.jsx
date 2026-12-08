@@ -4,7 +4,7 @@ import { Clock, ListOrdered } from "lucide-react";
 export function LiveMandiCard({ queueInfo }) {
   const shouldReduceMotion = useReducedMotion();
   const isLiveBackend = Boolean(queueInfo?.isLiveBackend);
-  const mandiName = queueInfo?.mandiName || "Musallahpur Hat Mandi (Sample)";
+  const mandiName = queueInfo?.mandiName || "Musallahpur Hat Mandi";
   const tokenNumber = queueInfo?.tokenNumber || "A025";
   const waitMinutes = queueInfo?.waitMinutes ?? 42;
   const farmersAhead = queueInfo?.farmersAhead ?? "07";
@@ -12,7 +12,7 @@ export function LiveMandiCard({ queueInfo }) {
   return (
     <motion.aside
       className="kr-glass-card"
-      aria-label={isLiveBackend ? "Live mandi status" : "Demo preview of mandi queue status"}
+      aria-label="Mandi queue status summary"
       initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
       animate={
         shouldReduceMotion
@@ -40,10 +40,10 @@ export function LiveMandiCard({ queueInfo }) {
           ) : (
             <ListOrdered size={14} aria-hidden="true" />
           )}
-          LIVE MANDI STATUS
+          MANDI QUEUE STATUS
         </span>
         <span className="kr-badge kr-badge--lime" style={{ fontSize: "0.7rem", padding: "0.16rem 0.55rem" }}>
-          {isLiveBackend ? "Connected" : "DEMO PREVIEW"}
+          {isLiveBackend ? "Live" : "Snapshot"}
         </span>
       </div>
 

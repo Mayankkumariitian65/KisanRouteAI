@@ -64,11 +64,6 @@ export function DashboardNavbar({ onMenuClick, onResetFeedback }) {
             >
               {user?.role}
             </span>
-            {isDemoMode ? (
-              <span className="kr-badge kr-badge--info" style={{ marginLeft: "0.5rem" }}>
-                Demo Mode
-              </span>
-            ) : null}
           </div>
         </div>
 

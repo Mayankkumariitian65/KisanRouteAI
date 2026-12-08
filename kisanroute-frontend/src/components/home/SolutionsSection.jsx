@@ -3,7 +3,6 @@ import {
   Building2,
   Check,
   MapPin,
-  ShieldCheck,
   Sprout,
   Truck,
   UserCheck,
@@ -12,10 +11,10 @@ import ScrollReveal from "../animations/ScrollReveal";
 
 const WHY_CHOOSE = [
   "Easier transport coordination without middlemen delays",
-  "Reduced unnecessary gate waiting through scheduled delivery slots",
-  "Better vehicle utilization via cooperative bulk load pooling",
+  "Reduced gate waiting through scheduled delivery slots",
+  "Higher vehicle utilization via cooperative bulk load pooling",
   "Transparent booking status and fare estimates before dispatch",
-  "Direct communication and milestone visibility between farmers and transporters",
+  "Direct milestone visibility across farmers, drivers, and mandis",
 ];
 
 const ROLE_SOLUTIONS = [
@@ -23,15 +22,15 @@ const ROLE_SOLUTIONS = [
     icon: Sprout,
     role: "For Farmers",
     summary:
-      "Book verified vehicles, join bulk crop pools, reserve mandi unloading slots, and track queue tokens.",
-    cta: "Farmer Registration",
+      "Book verified vehicles, pool bulk loads with nearby growers, reserve unloading slots, and track gate tokens.",
+    cta: "Farmer Portal",
     to: "/register",
   },
   {
     icon: Truck,
     role: "For Transporters",
     summary:
-      "Register fleet vehicles, receive farmer dispatch requests, assign drivers, and monitor active trips.",
+      "Manage fleet vehicles, accept farmer transport bookings, assign drivers, and monitor active deliveries.",
     cta: "Fleet Onboarding",
     to: "/register",
   },
@@ -39,53 +38,182 @@ const ROLE_SOLUTIONS = [
     icon: UserCheck,
     role: "For Drivers",
     summary:
-      "View assigned pickups, log loading and arrival checkpoints, and update trip coordinates cleanly.",
-    cta: "Driver Portal",
+      "Access assigned pickups, log loading and arrival checkpoints, and update trip coordinates cleanly.",
+    cta: "Driver Console",
     to: "/login",
   },
   {
     icon: Building2,
-    role: "For Mandi Operators",
+    role: "For Mandi Administrators",
     summary:
-      "Manage mandi yards, control delivery slot capacities, call queue tokens to gates, and view analytics.",
+      "Configure mandi yards, regulate delivery slot capacities, advance gate queues, and inspect real analytics.",
     cta: "Admin Console",
     to: "/login",
   },
 ];
 
-const PLATFORM_BENEFITS = [
-  {
-    title: "Predictable Gate Throughput",
-    detail:
-      "Capacity-guarded delivery slots spread arrivals across morning and afternoon windows instead of single-hour bottlenecks.",
-  },
-  {
-    title: "Lower Freight Cost for Smallholders",
-    detail:
-      "District bulk groups let multiple farmers share one mini-truck or tractor trolley when individual loads are below full capacity.",
-  },
-  {
-    title: "Honest Operational Estimates",
-    detail:
-      "Distance-based fare and transit time estimates are transparent, while AI route recommendations fall back cleanly to deterministic heuristics.",
-  },
-];
+export function SolutionsSection({
+  mandis = [],
+  insights = null,
+  isLiveBackend = false,
+}) {
+  const statusEntries = Object.entries(insights?.bookingCounts || {});
+  const totalBookings = statusEntries.reduce((sum, [, count]) => sum + count, 0);
 
-export function SolutionsSection({ mandis = [], isLiveBackend = false }) {
   return (
     <>
-      {/* Why Choose + Solutions */}
+      {/* Section C: Live Mandi Insights */}
+      <section className="section section-tint" aria-labelledby="mandi-insights-heading">
+        <div className="container">
+          <ScrollReveal>
+            <div className="kr-section-head">
+              <div>
+                <span className="kr-section-eyebrow">Mandi &amp; Fleet Insights</span>
+                <h2 id="mandi-insights-heading" style={{ marginBottom: "0.35rem" }}>
+                  Mandi Yards, Queue &amp; Transport Availability
+                </h2>
+                <p style={{ marginBottom: 0 }}>
+                  {isLiveBackend
+                    ? "Connected agricultural market yards and operational counts from the backend database."
+                    : "Configured regional mandi yards and current local operational records. Connect the backend database for live server sync."}
+                </p>
+              </div>
+              <span className={`kr-badge ${isLiveBackend ? "kr-badge--success" : "kr-badge--neutral"}`}>
+                {isLiveBackend ? "Live Backend Connected" : "Local Operational Records"}
+              </span>
+            </div>
+          </ScrollReveal>
+
+          {mandis.length > 0 ? (
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(245px, 1fr))",
+                gap: "1.15rem",
+                marginBottom: "2rem",
+              }}
+            >
+              {mandis.slice(0, 4).map((m, idx) => (
+                <ScrollReveal key={m._id} delay={idx * 0.04}>
+                  <article className="kr-card kr-card--interactive" style={{ height: "100%" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.6rem" }}>
+                      <span className="kr-badge kr-badge--lime">{m.code}</span>
+                      <span style={{ fontSize: "0.82rem", color: "var(--color-muted)" }}>
+                        {m.gateCount || 2} Gates • ~{m.avgUnloadingMinutes || 20}m unload
+                      </span>
+                    </div>
+                    <h3>{m.name}</h3>
+                    <p style={{ fontSize: "0.88rem", display: "flex", alignItems: "center", gap: "0.35rem", marginBottom: "0.5rem" }}>
+                      <MapPin size={14} aria-hidden="true" /> {m.district}, {m.state || "Bihar"}
+                    </p>
+                    <p style={{ fontSize: "0.84rem", marginBottom: 0 }}>
+                      Crops: {(m.supportedCrops || []).slice(0, 4).join(", ")}
+                    </p>
+                  </article>
+                </ScrollReveal>
+              ))}
+            </div>
+          ) : null}
+
+          {insights ? (
+            <div className="kr-grid-2">
+              <div className="kr-card">
+                <h3>Fleet &amp; Queue Availability</h3>
+                <div style={{ display: "grid", gap: "0.95rem", marginTop: "1rem" }}>
+                  <div>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.9rem", marginBottom: "0.3rem" }}>
+                      <span>Available Transport Vehicles</span>
+                      <strong>
+                        {insights.availableVehicles} / {insights.totalVehicles}
+                      </strong>
+                    </div>
+                    <div style={{ height: "9px", borderRadius: "999px", background: "var(--color-tint)", overflow: "hidden" }}>
+                      <div
+                        style={{
+                          width: `${
+                            insights.totalVehicles > 0
+                              ? Math.round((insights.availableVehicles / insights.totalVehicles) * 100)
+                              : 0
+                          }%`,
+                          height: "100%",
+                          background: "var(--color-primary)",
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.9rem", marginBottom: "0.3rem" }}>
+                      <span>Active Mandi Queue Waiting</span>
+                      <strong>{insights.waitingQueueCount} vehicle(s)</strong>
+                    </div>
+                    <div style={{ height: "9px", borderRadius: "999px", background: "var(--color-tint)", overflow: "hidden" }}>
+                      <div
+                        style={{
+                          width: `${Math.min(100, insights.waitingQueueCount * 15)}%`,
+                          height: "100%",
+                          background: "var(--color-lime)",
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="kr-card">
+                <h3>Recorded Booking Distribution</h3>
+                {statusEntries.length === 0 ? (
+                  <p style={{ marginBottom: 0 }}>
+                    {isLiveBackend
+                      ? "Sign in to view detailed booking distributions."
+                      : "No recorded bookings found."}
+                  </p>
+                ) : (
+                  <div style={{ display: "grid", gap: "0.75rem", marginTop: "0.85rem" }}>
+                    {statusEntries.map(([status, count]) => {
+                      const pct = totalBookings > 0 ? Math.round((count / totalBookings) * 100) : 0;
+                      return (
+                        <div key={status}>
+                          <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.86rem", marginBottom: "0.25rem" }}>
+                            <span style={{ textTransform: "capitalize" }}>
+                              {status.replace(/_/g, " ")}
+                            </span>
+                            <strong>
+                              {count} ({pct}%)
+                            </strong>
+                          </div>
+                          <div style={{ height: "8px", borderRadius: "999px", background: "var(--color-tint)", overflow: "hidden" }}>
+                            <div
+                              style={{
+                                width: `${pct}%`,
+                                height: "100%",
+                                background: "var(--color-forest)",
+                              }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </section>
+
+      {/* Section E: Platform Benefits & Solutions */}
       <section id="solutions" className="section section-dark" aria-labelledby="solutions-heading">
         <div className="container">
-          <div className="kr-grid-2" style={{ alignItems: "start", marginBottom: "3.5rem" }}>
+          <div className="kr-grid-2" style={{ alignItems: "start", marginBottom: "3.25rem" }}>
             <ScrollReveal>
               <div>
-                <span className="kr-section-eyebrow">Why Choose KisanRoute AI</span>
+                <span className="kr-section-eyebrow">Platform Benefits</span>
                 <h2 id="solutions-heading">
                   Practical AgriTech Coordination Built for Every Stakeholder
                 </h2>
                 <p style={{ maxWidth: "520px" }}>
-                  Instead of uncoordinated phone calls and unpredictable mandi queues, KisanRoute AI keeps every participant aligned on pickup, route, and gate status.
+                  KisanRoute AI replaces fragmented phone coordination and long gate waits with structured scheduling across farmers, fleet operators, and mandi yards.
                 </p>
               </div>
             </ScrollReveal>
@@ -172,78 +300,6 @@ export function SolutionsSection({ mandis = [], isLiveBackend = false }) {
                 </ScrollReveal>
               );
             })}
-          </div>
-        </div>
-      </section>
-
-      {/* Connected Mandis Preview + Platform Benefits */}
-      <section className="section section-tint" aria-labelledby="mandi-preview-heading">
-        <div className="container">
-          <ScrollReveal>
-            <div className="kr-section-head">
-              <div>
-                <span className="kr-section-eyebrow">Regional Network</span>
-                <h2 id="mandi-preview-heading" style={{ marginBottom: "0.35rem" }}>
-                  Connected Mandis Preview
-                </h2>
-                <p style={{ marginBottom: 0 }}>
-                  {isLiveBackend
-                    ? "Active agricultural market yards loaded from the KisanRoute backend."
-                    : "Representative Bihar mandi yards from the KisanRoute sample dataset."}
-                </p>
-              </div>
-              <span className={`kr-badge ${isLiveBackend ? "kr-badge--success" : "kr-badge--info"}`}>
-                {isLiveBackend ? "Live API" : "Sample Mandis"}
-              </span>
-            </div>
-          </ScrollReveal>
-
-          {mandis.length > 0 ? (
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
-                gap: "1.15rem",
-                marginBottom: "3.5rem",
-              }}
-            >
-              {mandis.slice(0, 4).map((m) => (
-                <article key={m._id} className="kr-card">
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-                    <span className="kr-badge kr-badge--lime">{m.code}</span>
-                    <span style={{ fontSize: "0.82rem", color: "var(--color-muted)" }}>
-                      {m.gateCount || 2} Gates
-                    </span>
-                  </div>
-                  <h3>{m.name}</h3>
-                  <p style={{ fontSize: "0.88rem", display: "flex", alignItems: "center", gap: "0.35rem", marginBottom: "0.5rem" }}>
-                    <MapPin size={14} aria-hidden="true" /> {m.district}, {m.state || "Bihar"}
-                  </p>
-                  <p style={{ fontSize: "0.84rem", marginBottom: 0 }}>
-                    Crops: {(m.supportedCrops || []).slice(0, 4).join(", ")}
-                  </p>
-                </article>
-              ))}
-            </div>
-          ) : null}
-
-          <ScrollReveal>
-            <div style={{ marginBottom: "1.5rem" }}>
-              <span className="kr-section-eyebrow">Platform Benefits</span>
-              <h2>Built Around Ground Realities</h2>
-            </div>
-          </ScrollReveal>
-
-          <div className="kr-grid-3">
-            {PLATFORM_BENEFITS.map((benefit, idx) => (
-              <ScrollReveal key={benefit.title} delay={idx * 0.05}>
-                <article className="kr-card">
-                  <ShieldCheck size={20} color="var(--color-primary)" aria-hidden="true" style={{ marginBottom: "0.75rem" }} />
-                  <h3>{benefit.title}</h3>
-                  <p style={{ marginBottom: 0, fontSize: "0.93rem" }}>{benefit.detail}</p>
-                </article>
-              </ScrollReveal>
-            ))}
           </div>
         </div>
       </section>

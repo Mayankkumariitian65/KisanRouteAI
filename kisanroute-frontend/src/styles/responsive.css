@@ -8,6 +8,10 @@
     justify-self: start;
   }
 
+  .kr-timeline-track {
+    display: none;
+  }
+
   .kr-timeline {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

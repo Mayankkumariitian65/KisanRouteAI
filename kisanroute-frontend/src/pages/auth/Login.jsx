@@ -96,7 +96,7 @@ export function Login() {
                   }}
                 >
                   <strong style={{ display: "flex", alignItems: "center", gap: "0.45rem", color: "var(--color-lime)", fontSize: "0.85rem", marginBottom: "0.5rem" }}>
-                    <ShieldCheck size={16} aria-hidden="true" /> Quick Role Demo Access
+                    <ShieldCheck size={16} aria-hidden="true" /> Quick Role Access
                   </strong>
                   <div style={{ display: "grid", gap: "0.55rem" }}>
                     {DEMO_ACCOUNTS.map((acc) => (
@@ -125,7 +125,7 @@ export function Login() {
                           loading={demoLoadingRole === acc.role}
                           onClick={() => handleQuickDemo(acc.role)}
                         >
-                          Demo
+                          Sign In
                         </Button>
                       </div>
                     ))}

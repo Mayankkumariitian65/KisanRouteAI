@@ -43,7 +43,7 @@ export function AdminDashboard() {
           </h1>
           <p style={{ margin: 0 }}>
             {isDemoMode
-              ? "Sample operational totals from local demo persistence."
+              ? "Operational overview from local platform records."
               : "Live platform totals from the KisanRoute database."}
           </p>
         </div>

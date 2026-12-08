@@ -27,13 +27,16 @@ export function clearStoredToken() {
 }
 
 const API_BASE_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? "/api" : "http://localhost:5000/api");
 
-export const SOCKET_BASE_URL = API_BASE_URL.replace(/\/api\/?$/, "");
+export const SOCKET_BASE_URL = API_BASE_URL.startsWith("/")
+  ? ""
+  : API_BASE_URL.replace(/\/api\/?$/, "");
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 15000,
+  timeout: 12000,
   headers: {
     "Content-Type": "application/json",
   },
@@ -67,5 +70,52 @@ api.interceptors.response.use(
     return Promise.reject(normalizedError);
   },
 );
+
+let cachedHealth = null;
+let cachedAt = 0;
+let pendingProbe = null;
+
+export async function probeBackendHealth({ force = false } = {}) {
+  const now = Date.now();
+  if (!force && cachedHealth && now - cachedAt < 30000) {
+    return cachedHealth;
+  }
+  if (pendingProbe) {
+    return pendingProbe;
+  }
+
+  // Only probe if a real API URL is explicitly set or running on local dev proxy
+  const isLocalHost =
+    typeof window !== "undefined" &&
+    ["localhost", "127.0.0.1"].includes(window.location.hostname);
+
+  if (!import.meta.env.VITE_API_URL && !isLocalHost) {
+    cachedHealth = { reachable: false, database: "disconnected", mode: "local_only" };
+    cachedAt = now;
+    return cachedHealth;
+  }
+
+  pendingProbe = api
+    .get("/health", { timeout: 3000 })
+    .then((res) => {
+      cachedHealth = {
+        reachable: true,
+        database: res?.data?.database || "disconnected",
+        mode: res?.data?.mode || "demo_standby",
+      };
+      cachedAt = Date.now();
+      return cachedHealth;
+    })
+    .catch(() => {
+      cachedHealth = { reachable: false, database: "disconnected", mode: "offline" };
+      cachedAt = Date.now();
+      return cachedHealth;
+    })
+    .finally(() => {
+      pendingProbe = null;
+    });
+
+  return pendingProbe;
+}
 
 export default api;

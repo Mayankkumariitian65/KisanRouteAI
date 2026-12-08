@@ -1,20 +1,8 @@
 export function FeatureCard({ icon: Icon, title, description, badge }) {
   return (
-    <article className="kr-card kr-card--interactive">
+    <article className="kr-card kr-card--interactive" style={{ height: "100%" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.85rem" }}>
-        <div
-          style={{
-            width: "44px",
-            height: "44px",
-            borderRadius: "12px",
-            background: "var(--color-tint)",
-            color: "var(--color-primary)",
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-          aria-hidden="true"
-        >
+        <div className="kr-feature-icon-box" aria-hidden="true">
           {Icon ? <Icon size={22} /> : null}
         </div>
         {badge ? <span className="kr-badge kr-badge--lime">{badge}</span> : null}
