@@ -1,0 +1,105 @@
+import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  CalendarCheck2,
+  ListOrdered,
+  MapPin,
+  ShieldCheck,
+  Truck,
+  Users,
+} from "lucide-react";
+import ScrollReveal from "../animations/ScrollReveal";
+import FeatureCard from "../cards/FeatureCard";
+
+const CORE_FEATURES = [
+  {
+    icon: Truck,
+    title: "Smart Transport Booking",
+    description:
+      "Request agricultural transport by crop type, quantity, pickup village, and mandi destination with distance-based fare estimates.",
+    badge: "Booking",
+    to: "/booking",
+  },
+  {
+    icon: Users,
+    title: "Bulk Transport Matching",
+    description:
+      "Pool produce with nearby farmers traveling along similar routes to share truck capacity and reduce per-kilogram freight cost.",
+    badge: "Shared Load",
+    to: "/bulk-booking",
+  },
+  {
+    icon: ListOrdered,
+    title: "Live Mandi Queue",
+    description:
+      "View digital token numbers, assigned unloading gates, and estimated waiting times before arriving at the mandi yard.",
+    badge: "Queue",
+    to: "/queue",
+  },
+  {
+    icon: MapPin,
+    title: "Vehicle Tracking",
+    description:
+      "Follow trip milestones, driver checkpoints, and coordinates reported through the driver console with honest ETA estimates.",
+    badge: "Trips",
+    to: "/farmer/track",
+  },
+  {
+    icon: CalendarCheck2,
+    title: "Delivery Slot Booking",
+    description:
+      "Reserve capacity-controlled mandi entry windows so incoming harvests clear weighbridges without hours of gate congestion.",
+    badge: "Slots",
+    to: "/slots",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Secure & Transparent Platform",
+    description:
+      "Role-based JWT authorization, verified transporters and vehicles, and real-time booking status updates across every step.",
+    badge: "Verified",
+    to: "/features",
+  },
+];
+
+export function FeaturesSection() {
+  return (
+    <section id="features" className="section section-tint" aria-labelledby="features-heading">
+      <div className="container">
+        <ScrollReveal>
+          <div className="kr-section-head">
+            <div>
+              <span className="kr-section-eyebrow">Core Capabilities</span>
+              <h2 id="features-heading" style={{ marginBottom: "0.4rem" }}>
+                Built for Real Farm-to-Mandi Logistics
+              </h2>
+              <p style={{ marginBottom: 0, maxWidth: "600px" }}>
+                Every workflow connects farmers, fleet transporters, drivers, and mandi gates in a single coordinated system.
+              </p>
+            </div>
+            <Link to="/features" className="kr-btn kr-btn--secondary kr-btn--sm">
+              All Features <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+        </ScrollReveal>
+
+        <div className="kr-grid-3">
+          {CORE_FEATURES.map((feat, idx) => (
+            <ScrollReveal key={feat.title} delay={idx * 0.04}>
+              <Link to={feat.to} style={{ textDecoration: "none", display: "block", height: "100%" }}>
+                <FeatureCard
+                  icon={feat.icon}
+                  title={feat.title}
+                  description={feat.description}
+                  badge={feat.badge}
+                />
+              </Link>
+            </ScrollReveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default FeaturesSection;

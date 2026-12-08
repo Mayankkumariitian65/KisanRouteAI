@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Eye, EyeOff, ShieldCheck, Sprout } from "lucide-react";
 import Button from "../../components/common/Button";
 import PageTransition from "../../components/common/PageTransition";
 import { useAuth } from "../../hooks/useAuth";
@@ -16,6 +17,7 @@ export function Login() {
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [demoLoadingRole, setDemoLoadingRole] = useState("");
@@ -63,112 +65,148 @@ export function Login() {
         <meta name="robots" content="noindex" />
       </Helmet>
 
-      <section className="section">
-        <div className="container" style={{ maxWidth: "960px" }}>
-          <div className="kr-grid-2" style={{ alignItems: "start" }}>
-            <div className="kr-card">
-              <h1 style={{ fontSize: "1.75rem" }}>Sign In to KisanRoute AI</h1>
-              <p>Access your farmer, transporter, driver, or admin workspace.</p>
+      <section className="section section-tint" style={{ paddingBlock: "2.75rem" }}>
+        <div className="container">
+          <div className="kr-auth-split">
+            <aside className="kr-auth-aside" aria-label="KisanRoute AI platform highlights">
+              <img
+                src="/images/kisanroute-hero-farmer.webp"
+                alt=""
+                className="kr-auth-aside-img"
+                aria-hidden="true"
+              />
+              <div className="kr-auth-aside-inner">
+                <span className="kr-badge kr-badge--lime" style={{ marginBottom: "1rem" }}>
+                  <Sprout size={14} aria-hidden="true" /> Farm-to-Mandi Logistics
+                </span>
+                <h2 style={{ fontSize: "1.9rem" }}>Welcome Back to KisanRoute AI</h2>
+                <p>
+                  Sign in to manage transport bookings, delivery slots, bulk load pools, driver checkpoints, and mandi gate queues.
+                </p>
+              </div>
 
-              {error ? (
-                <div className="kr-alert kr-alert--error" role="alert">
-                  {error}
-                </div>
-              ) : null}
-
-              <form onSubmit={handleSubmit}>
-                <div className="kr-field">
-                  <label className="kr-label" htmlFor="login-identifier">
-                    Mobile Number or Email
-                  </label>
-                  <span className="kr-stat-label">10-digit mobile number or registered email</span>
-                  <input
-                    id="login-identifier"
-                    name="username"
-                    type="text"
-                    autoComplete="username"
-                    className="kr-input"
-                    value={identifier}
-                    onChange={(e) => setIdentifier(e.target.value)}
-                    required
-                    placeholder="9876543210"
-                  />
-                </div>
-
-                <div className="kr-field">
-                  <label className="kr-label" htmlFor="login-password">
-                    Password
-                  </label>
-                  <input
-                    id="login-password"
-                    name="password"
-                    type="password"
-                    autoComplete="current-password"
-                    className="kr-input"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    minLength={6}
-                    placeholder="Enter your password"
-                  />
-                </div>
-
-                <Button type="submit" loading={submitting} style={{ width: "100%" }}>
-                  Sign In
-                </Button>
-              </form>
-
-              <p style={{ marginTop: "1.25rem", marginBottom: 0, textAlign: "center", fontSize: "0.92rem" }}>
-                New to KisanRoute AI?{" "}
-                <Link to="/register">
-                  <strong>Create an account</strong>
-                </Link>
-              </p>
-            </div>
-
-            <aside className="kr-card section-tint" aria-label="Hackathon demo credentials">
-              <span className="kr-badge kr-badge--lime" style={{ marginBottom: "0.75rem" }}>
-                Round 1 Demo Access • Local Persistence
-              </span>
-              <h2 style={{ fontSize: "1.3rem" }}>Quick Role Demo Login</h2>
-              <p style={{ fontSize: "0.92rem" }}>
-                Test all four roles instantly without MongoDB Atlas credentials. Changes persist in browser <code>localStorage</code>.
-              </p>
-
-              <div style={{ display: "grid", gap: "0.75rem" }}>
-                {DEMO_ACCOUNTS.map((acc) => (
-                  <div
-                    key={acc.role}
-                    style={{
-                      background: "var(--color-white)",
-                      border: "1px solid var(--color-border)",
-                      borderRadius: "var(--radius-md)",
-                      padding: "0.85rem 1rem",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      gap: "0.75rem",
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    <div>
-                      <strong style={{ color: "var(--color-forest)" }}>{acc.label}</strong>
-                      <div style={{ fontSize: "0.82rem", color: "var(--color-muted)" }}>
-                        {acc.name} • Phone: <code>{acc.phone}</code> • Pass: <code>{acc.password}</code>
+              <div className="kr-auth-aside-inner" style={{ marginTop: "2rem" }}>
+                <div
+                  style={{
+                    background: "rgba(20, 45, 32, 0.85)",
+                    border: "1px solid rgba(198, 243, 106, 0.22)",
+                    borderRadius: "var(--radius-md)",
+                    padding: "1rem",
+                    marginBottom: "1rem",
+                  }}
+                >
+                  <strong style={{ display: "flex", alignItems: "center", gap: "0.45rem", color: "var(--color-lime)", fontSize: "0.85rem", marginBottom: "0.5rem" }}>
+                    <ShieldCheck size={16} aria-hidden="true" /> Quick Role Demo Access
+                  </strong>
+                  <div style={{ display: "grid", gap: "0.55rem" }}>
+                    {DEMO_ACCOUNTS.map((acc) => (
+                      <div
+                        key={acc.role}
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          gap: "0.5rem",
+                          fontSize: "0.8rem",
+                          padding: "0.45rem 0.6rem",
+                          borderRadius: "8px",
+                          background: "rgba(255, 255, 255, 0.06)",
+                        }}
+                      >
+                        <div>
+                          <strong style={{ color: "var(--color-white)" }}>{acc.label}</strong>
+                          <div style={{ color: "rgba(255,255,255,0.72)" }}>
+                            {acc.phone} • {acc.password}
+                          </div>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="lime"
+                          loading={demoLoadingRole === acc.role}
+                          onClick={() => handleQuickDemo(acc.role)}
+                        >
+                          Demo
+                        </Button>
                       </div>
-                    </div>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      loading={demoLoadingRole === acc.role}
-                      onClick={() => handleQuickDemo(acc.role)}
-                    >
-                      Login as {acc.label}
-                    </Button>
+                    ))}
                   </div>
-                ))}
+                </div>
               </div>
             </aside>
+
+            <div className="kr-auth-panel">
+              <div style={{ maxWidth: "430px", width: "100%", margin: "0 auto" }}>
+                <h1 style={{ fontSize: "1.9rem", marginBottom: "0.35rem" }}>Sign In</h1>
+                <p style={{ marginBottom: "1.5rem" }}>
+                  Access your Farmer, Transporter, Driver, or Admin workspace.
+                </p>
+
+                {error ? (
+                  <div className="kr-alert kr-alert--error" role="alert">
+                    {error}
+                  </div>
+                ) : null}
+
+                <form onSubmit={handleSubmit}>
+                  <div className="kr-field">
+                    <label className="kr-label" htmlFor="login-identifier">
+                      Mobile Number or Email
+                    </label>
+                    <span className="kr-stat-label">10-digit mobile number or registered email</span>
+                    <input
+                      id="login-identifier"
+                      name="username"
+                      type="text"
+                      autoComplete="username"
+                      className="kr-input"
+                      value={identifier}
+                      onChange={(e) => setIdentifier(e.target.value)}
+                      required
+                      placeholder="9876543210"
+                    />
+                  </div>
+
+                  <div className="kr-field">
+                    <label className="kr-label" htmlFor="login-password">
+                      Password
+                    </label>
+                    <div className="kr-password-wrap">
+                      <input
+                        id="login-password"
+                        name="password"
+                        type={showPassword ? "text" : "password"}
+                        autoComplete="current-password"
+                        className="kr-input"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                        minLength={6}
+                        placeholder="Enter your password"
+                      />
+                      <button
+                        type="button"
+                        className="kr-password-toggle"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                      >
+                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <Button type="submit" loading={submitting} style={{ width: "100%", marginTop: "0.5rem" }}>
+                    Sign In
+                  </Button>
+                </form>
+
+                <p style={{ marginTop: "1.35rem", marginBottom: 0, textAlign: "center", fontSize: "0.92rem" }}>
+                  New to KisanRoute AI?{" "}
+                  <Link to="/register">
+                    <strong>Create an account</strong>
+                  </Link>
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>

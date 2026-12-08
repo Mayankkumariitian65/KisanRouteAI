@@ -1,7 +1,19 @@
 @media (max-width: 1024px) {
-  .kr-hero-grid {
+  .kr-hero-content-grid {
     grid-template-columns: 1fr;
-    gap: 2.25rem;
+    gap: 2rem;
+  }
+
+  .kr-glass-card {
+    justify-self: start;
+  }
+
+  .kr-timeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kr-auth-split {
+    grid-template-columns: 1fr;
   }
 
   .kr-grid-3 {
@@ -30,12 +42,12 @@
   .kr-sidebar-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(18, 59, 42, 0.45);
+    background: rgba(11, 31, 22, 0.45);
     z-index: 45;
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 860px) {
   .kr-nav-links,
   .kr-nav-actions {
     display: none;
@@ -44,10 +56,37 @@
   .kr-mobile-toggle {
     display: inline-flex;
   }
+}
 
+@media (max-width: 768px) {
+  .kr-navbar {
+    border-radius: 18px;
+  }
+
+  .kr-hero {
+    margin-top: -86px;
+    padding: 8.25rem 0 3.5rem;
+    min-height: 0;
+  }
+
+  .kr-hero-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(11, 31, 22, 0.88) 0%,
+      rgba(11, 31, 22, 0.78) 55%,
+      rgba(11, 31, 22, 0.92) 100%
+    );
+  }
+
+  .kr-timeline,
   .kr-grid-2,
   .kr-grid-3 {
     grid-template-columns: 1fr;
+  }
+
+  .kr-auth-aside,
+  .kr-auth-panel {
+    padding: 1.5rem;
   }
 
   .kr-dashboard-content {
@@ -55,16 +94,6 @@
   }
 
   .section {
-    padding: 2.75rem 0;
-  }
-
-  .kr-hero {
-    padding: 2.75rem 0 3.25rem;
-  }
-
-  .kr-hero-queue-card {
-    position: static;
-    width: 100%;
-    margin-top: 1rem;
+    padding: 3rem 0;
   }
 }

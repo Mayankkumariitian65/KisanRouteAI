@@ -1,40 +1,18 @@
+import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { Link } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, CalendarCheck2, ListOrdered, Truck, Users } from "lucide-react";
-import ScrollReveal from "../../components/animations/ScrollReveal";
-import FeatureCard from "../../components/cards/FeatureCard";
-
-const HIGHLIGHTS = [
-  {
-    icon: Truck,
-    title: "Verified Transport Booking",
-    description:
-      "Book tractors, pickups, and mini-trucks from local fleet operators with distance-based fare estimates.",
-    badge: "On-Demand",
-  },
-  {
-    icon: Users,
-    title: "Bulk Load Pooling",
-    description:
-      "Combine produce with nearby farmers heading to the same mandi to lower per-kilogram freight cost.",
-    badge: "Shared Freight",
-  },
-  {
-    icon: CalendarCheck2,
-    title: "Mandi Delivery Slots",
-    description:
-      "Reserve unloading time windows before departure to avoid congested mandi gates.",
-    badge: "Slot Verified",
-  },
-  {
-    icon: ListOrdered,
-    title: "Live Digital Queue",
-    description:
-      "Track real-time token position, assigned gate number, and estimated wait time on arrival.",
-    badge: "Live Socket",
-  },
-];
+import { useLocation } from "react-router-dom";
+import FAQSection from "../../components/home/FAQSection";
+import FeaturesSection from "../../components/home/FeaturesSection";
+import HeroSection from "../../components/home/HeroSection";
+import HowItWorksSection from "../../components/home/HowItWorksSection";
+import SolutionsSection from "../../components/home/SolutionsSection";
+import StatisticsSection from "../../components/home/StatisticsSection";
+import api from "../../services/api";
+import {
+  demoGetAdminAnalytics,
+  demoGetMandiQueue,
+  demoListMandis,
+} from "../../services/demoStore";
 
 const HOME_SCHEMA = {
   "@context": "https://schema.org",
@@ -47,9 +25,98 @@ const HOME_SCHEMA = {
 };
 
 export function Home() {
-  const shouldReduceMotion = useReducedMotion();
+  const { hash } = useLocation();
+  const [homeState, setHomeState] = useState(() => {
+    const sampleMandis = demoListMandis().data || [];
+    const sampleAnalytics = demoGetAdminAnalytics();
+    const firstMandi = sampleMandis[0];
+    const sampleQueue = firstMandi ? demoGetMandiQueue(firstMandi._id) : null;
+    const activeToken = sampleQueue?.tokens?.[0];
 
-  const easeOut = [0.22, 1, 0.36, 1];
+    return {
+      isLiveBackend: false,
+      mandis: sampleMandis,
+      stats: {
+        isLiveBackend: false,
+        mandisCount: sampleAnalytics.mandis.active,
+        farmersCount: sampleAnalytics.users.farmer,
+        vehiclesCount: sampleAnalytics.vehicles.total,
+        bookingsCount: Object.values(sampleAnalytics.bookings).reduce((a, b) => a + b, 0),
+        queueTokensCount: sampleAnalytics.queue.todayTokens,
+      },
+      queueInfo: {
+        isLiveBackend: false,
+        mandiName: firstMandi?.name || "Musallahpur Hat Mandi",
+        tokenNumber: activeToken?.tokenNumber ? activeToken.tokenNumber.slice(-4) : "A025",
+        waitMinutes: sampleQueue?.summary?.estimatedNextWaitMinutes || 42,
+        farmersAhead: String(sampleQueue?.summary?.waitingCount ?? 7).padStart(2, "0"),
+      },
+    };
+  });
+
+  useEffect(() => {
+    if (!hash) return;
+    const id = hash.replace(/^#/, "");
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [hash]);
+
+  useEffect(() => {
+    let active = true;
+    // Probe public backend endpoints only; never invent live stats if DB is standby/offline.
+    Promise.all([api.get("/health"), api.get("/mandis", { params: { limit: 10 } })])
+      .then(async ([healthRes, mandisRes]) => {
+        if (!active) return;
+        const dbConnected = healthRes?.data?.database === "connected";
+        const liveMandis = mandisRes?.data?.data || [];
+        if (!dbConnected || liveMandis.length === 0) return;
+
+        let queueInfo = {
+          isLiveBackend: true,
+          mandiName: liveMandis[0].name,
+          tokenNumber: "OPEN",
+          waitMinutes: 0,
+          farmersAhead: "00",
+        };
+
+        try {
+          const qRes = await api.get(`/queue/mandi/${liveMandis[0]._id}`);
+          const board = qRes?.data?.data;
+          const firstTok = board?.tokens?.[0];
+          queueInfo = {
+            isLiveBackend: true,
+            mandiName: liveMandis[0].name,
+            tokenNumber: firstTok?.tokenNumber || "OPEN",
+            waitMinutes: board?.summary?.estimatedNextWaitMinutes ?? 0,
+            farmersAhead: String(board?.summary?.waitingCount ?? 0).padStart(2, "0"),
+          };
+        } catch {
+          // Keep public mandi summary if queue query fails
+        }
+
+        if (!active) return;
+        setHomeState((prev) => ({
+          ...prev,
+          isLiveBackend: true,
+          mandis: liveMandis,
+          queueInfo,
+          stats: {
+            ...prev.stats,
+            isLiveBackend: true,
+            mandisCount: liveMandis.length,
+          },
+        }));
+      })
+      .catch(() => {
+        // Keep clearly labeled demo dataset when backend is offline or standby
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <>
@@ -67,181 +134,19 @@ export function Home() {
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://kisanroute.in/" />
-        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:card" content="summary_large_image" />
         <script type="application/ld+json">{JSON.stringify(HOME_SCHEMA)}</script>
       </Helmet>
 
-      {/* Hero Section */}
-      <section className="kr-hero" aria-labelledby="hero-heading">
-        <div className="container">
-          <div className="kr-hero-grid">
-            <div>
-              <motion.span
-                className="kr-hero-badge"
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, ease: easeOut }}
-              >
-                <span className="kr-hero-badge-dot" aria-hidden="true" />
-                AgriTech Logistics • Bihar Mandis
-              </motion.span>
-
-              <motion.h1
-                id="hero-heading"
-                className="kr-hero-title"
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.05, ease: easeOut }}
-              >
-                Smart Transport &amp; Live Queue Coordination from Farm to Mandi
-              </motion.h1>
-
-              <motion.p
-                className="kr-hero-desc"
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.14, ease: easeOut }}
-              >
-                KisanRoute AI connects farmers, fleet transporters, drivers, and mandi gates in one coordinated workflow — reducing waiting times and improving agricultural transportation.
-              </motion.p>
-
-              <motion.div
-                className="kr-hero-actions"
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.22, ease: easeOut }}
-              >
-                <motion.div
-                  whileHover={shouldReduceMotion ? undefined : { y: -2, scale: 1.01 }}
-                  whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-                  transition={{ duration: 0.16 }}
-                >
-                  <Link to="/register" className="kr-btn kr-hero-cta-primary">
-                    Book Transport Now <ArrowRight size={18} aria-hidden="true" />
-                  </Link>
-                </motion.div>
-
-                <motion.div
-                  whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-                  whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-                  transition={{ duration: 0.16 }}
-                >
-                  <Link to="/features" className="kr-btn kr-hero-cta-secondary">
-                    Explore Features
-                  </Link>
-                </motion.div>
-              </motion.div>
-            </div>
-
-            <motion.div
-              className="kr-hero-media-wrap"
-              initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.97, y: 14 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.12, ease: easeOut }}
-            >
-              <div className="kr-hero-image-frame">
-                <img
-                  src="/images/kisanroute-hero-farmer.webp"
-                  alt="Indian farmer standing beside a crop-loaded agricultural transport truck in a green field"
-                  className="hero-farmer-image"
-                  fetchPriority="high"
-                  width="900"
-                  height="700"
-                />
-                <div className="kr-hero-image-overlay" aria-hidden="true" />
-              </div>
-
-              <motion.aside
-                className="kr-hero-queue-card"
-                aria-label="Illustrative mandi queue preview"
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-                animate={
-                  shouldReduceMotion
-                    ? { opacity: 1, y: 0 }
-                    : { opacity: 1, y: [0, -4, 0] }
-                }
-                transition={
-                  shouldReduceMotion
-                    ? { duration: 0.3 }
-                    : {
-                        opacity: { duration: 0.45, delay: 0.3 },
-                        y: {
-                          duration: 4.5,
-                          repeat: Infinity,
-                          ease: "easeInOut",
-                          delay: 0.5,
-                        },
-                      }
-                }
-              >
-                <div className="kr-hero-queue-head">
-                  <span className="kr-hero-queue-title">
-                    <span className="kr-hero-badge-dot" aria-hidden="true" />
-                    Live Mandi Queue
-                  </span>
-                  <span className="kr-hero-queue-tag">Demo Preview</span>
-                </div>
-                <div className="kr-hero-queue-stats">
-                  <div>
-                    <span className="kr-hero-queue-label">Token</span>
-                    <strong className="kr-hero-queue-value">A025</strong>
-                  </div>
-                  <div>
-                    <span className="kr-hero-queue-label">Estimated Wait</span>
-                    <strong className="kr-hero-queue-value">42 min</strong>
-                  </div>
-                  <div>
-                    <span className="kr-hero-queue-label">Farmers Ahead</span>
-                    <strong className="kr-hero-queue-value">07</strong>
-                  </div>
-                </div>
-              </motion.aside>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* Small Feature Highlights Section */}
-      <section className="section section-tint">
-        <div className="container">
-          <ScrollReveal>
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                justifyContent: "space-between",
-                alignItems: "flex-end",
-                gap: "1rem",
-                marginBottom: "2rem",
-              }}
-            >
-              <div>
-                <h2 style={{ marginBottom: "0.35rem" }}>Core Logistics Highlights</h2>
-                <p style={{ marginBottom: 0 }}>
-                  Purpose-built workflows for farmers, transporters, drivers, and mandi operators.
-                </p>
-              </div>
-              <Link to="/how-it-works" className="kr-btn kr-btn--secondary kr-btn--sm">
-                See How It Works <ArrowRight size={16} />
-              </Link>
-            </div>
-          </ScrollReveal>
-
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-              gap: "1.25rem",
-            }}
-          >
-            {HIGHLIGHTS.map((item, idx) => (
-              <ScrollReveal key={item.title} delay={idx * 0.05}>
-                <FeatureCard {...item} />
-              </ScrollReveal>
-            ))}
-          </div>
-        </div>
-      </section>
+      <HeroSection queueInfo={homeState.queueInfo} />
+      <StatisticsSection stats={homeState.stats} />
+      <FeaturesSection />
+      <HowItWorksSection />
+      <SolutionsSection
+        mandis={homeState.mandis}
+        isLiveBackend={homeState.isLiveBackend}
+      />
+      <FAQSection />
     </>
   );
 }

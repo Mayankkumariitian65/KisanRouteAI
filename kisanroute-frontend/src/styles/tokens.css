@@ -1,20 +1,23 @@
 :root {
-  /* Brand Palette - KisanRoute AI Blueprint */
-  --color-forest: #123B2A;
-  --color-primary: #1F6B45;
-  --color-primary-hover: #185536;
-  --color-lime: #B7E34A;
-  --color-lime-soft: #E9F7C4;
+  /* Official KisanRoute AI Design System */
+  --color-forest: #0B1F16;
+  --color-secondary-green: #153B28;
+  --color-primary: #176B3A;
+  --color-primary-hover: #12562E;
+  --color-lime: #C6F36A;
+  --color-lime-hover: #B6E854;
+  --color-lime-soft: #EEF9D8;
+  --color-card-dark: #142D20;
   --color-white: #FFFFFF;
-  --color-tint: #EEF5EF;
-  --color-surface-alt: #F7FAF8;
-  --color-text: #17231C;
-  --color-muted: #5B6B61;
-  --color-border: #D6E3DA;
-  --color-border-strong: #B6CBC0;
+  --color-tint: #F4F7F2;
+  --color-surface-alt: #F4F7F2;
+  --color-text: #102018;
+  --color-muted: #66736B;
+  --color-border: #D8E2DB;
+  --color-border-strong: #BAC9BF;
 
   /* Semantic Status Colors */
-  --color-success-bg: #E6F4EC;
+  --color-success-bg: #E5F5EC;
   --color-success-text: #14532D;
   --color-warning-bg: #FEF6E0;
   --color-warning-text: #854D0E;
@@ -35,15 +38,15 @@
   --radius-full: 9999px;
 
   /* Shadows */
-  --shadow-xs: 0 1px 2px rgba(18, 59, 42, 0.05);
-  --shadow-sm: 0 2px 8px rgba(18, 59, 42, 0.07);
-  --shadow-md: 0 10px 24px rgba(18, 59, 42, 0.08);
-  --shadow-lg: 0 20px 40px rgba(18, 59, 42, 0.12);
+  --shadow-xs: 0 1px 2px rgba(11, 31, 22, 0.05);
+  --shadow-sm: 0 4px 12px rgba(11, 31, 22, 0.07);
+  --shadow-md: 0 12px 28px rgba(11, 31, 22, 0.1);
+  --shadow-lg: 0 22px 48px rgba(11, 31, 22, 0.18);
 
   /* Spacing & Layout */
-  --container-max: 1200px;
+  --container-max: 1220px;
   --header-height: 72px;
-  --sidebar-width: 260px;
+  --sidebar-width: 264px;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
